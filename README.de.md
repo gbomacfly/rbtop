@@ -18,7 +18,7 @@ des Originals.
 > Zeile für Zeile reviewt**. rbtop läuft meist als root und kann Signale an beliebige
 > Prozesse schicken (`t`/`k`/`i`/`p`), also mit entsprechender Vorsicht benutzen.
 > Benutzung auf eigene Gefahr, siehe [LICENSE](LICENSE). Bugs und Reviews sind als Issue
-> willkommen.
+> willkommen, Sicherheitslücken bitte vertraulich, siehe [SECURITY.md](SECURITY.md).
 
 ![rbtop](docs/screenshot.png)
 

@@ -17,7 +17,8 @@ issues.
 > real systems, but **no human has reviewed the code line by line**. rbtop usually runs
 > as root and can send signals to any process (`t`/`k`/`i`/`p`), so use it with
 > appropriate care. Use at your own risk, see [LICENSE](LICENSE). Bug reports and
-> reviews are welcome as issues.
+> reviews are welcome as issues; security problems please privately, see
+> [SECURITY.md](SECURITY.md).
 
 ![rbtop](docs/screenshot.png)
 

@@ -3,6 +3,16 @@
 All notable changes to rbtop. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- crates.io releases use Trusted Publishing (OIDC, short-lived token per run)
+  instead of a stored API token.
+- Dependabot keeps the pinned GitHub Actions and the `libc` crate up to date.
+
+### Added
+- `SECURITY.md`: how to report security problems privately.
+
 ## [0.3.4] - 2026-11-28
 
 Packaging: Homebrew, Debian packages and crates.io.
@@ -154,6 +164,7 @@ Security and robustness fixes from a full code audit.
   config and theme format, plus the feasible feature requests from the bashtop
   issue tracker (#17, #26/#221, #48, #63, #73, #97, #119, #185, #199).
 
+[Unreleased]: https://github.com/gbomacfly/rbtop/compare/v0.3.4...HEAD
 [0.3.4]: https://github.com/gbomacfly/rbtop/compare/v0.3.3...v0.3.4
 [0.3.3]: https://github.com/gbomacfly/rbtop/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/gbomacfly/rbtop/compare/v0.3.1...v0.3.2
