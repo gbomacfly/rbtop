@@ -286,6 +286,10 @@ Checked on real systems:
 - **macOS:** Mac mini M4: CPU, memory, processes, network, disks, disk I/O, CPU
   temperature (SMC), GPU load and temperature. That a desktop Mac shows no battery is
   checked too.
+- **Network mounts:** an SMB share (`cifs`, behind a systemd automount) on a Proxmox
+  host: size, usage and read/write rates match `df` and `dd`. Hung servers were tested
+  with a FUSE test filesystem that stops answering on purpose: "no response", no hang,
+  quitting works.
 - **Packages:** `brew install gbomacfly/tap/rbtop` on the Mac mini M4; the `.deb` for
   amd64 (installed and removed on Debian) and arm64 (on aarch64 Linux).
 
@@ -293,9 +297,8 @@ Checked on real systems:
 NVIDIA via `nvidia-smi`), the battery display on laptops (Linux and MacBook), Intel Macs
 and the Proxmox name resolution for CTs and VMs (the cgroup parser is covered by unit
 tests; the names come from `/etc/pve/{lxc,qemu-server}/*.conf` and need root), and
-network mounts against real NFS/SMB servers: so far tested with a FUSE test filesystem
-that stops answering on purpose (display, "no response", no hang, quitting), the NFS
-and SMB rate parsers only with sample data. Please report deviations as an issue.
+NFS mounts on a real server (the NFS rate parser is tested with sample data only).
+Please report deviations as an issue.
 
 ## Changelog
 

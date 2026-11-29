@@ -288,6 +288,10 @@ Auf echten Systemen geprüft:
 - **macOS:** Mac mini M4: CPU, Speicher, Prozesse, Netz, Disks, Disk-I/O,
   CPU-Temperatur (SMC), GPU-Last und -Temperatur. Dass ein Desktop-Mac keinen Akku
   anzeigt, ist ebenfalls geprüft.
+- **Netzlaufwerke:** eine SMB-Freigabe (`cifs`, hinter einem systemd-Automount) auf
+  einem Proxmox-Host: Größe, Belegung und Lese-/Schreibraten passen zu `df` und `dd`.
+  Hängende Server sind mit einem FUSE-Test-Dateisystem getestet, das absichtlich nicht
+  mehr antwortet: „no response“, kein Hänger, Beenden funktioniert.
 - **Pakete:** `brew install gbomacfly/tap/rbtop` auf dem Mac mini M4; das `.deb` für
   amd64 (unter Debian installiert und wieder entfernt) und arm64 (auf aarch64-Linux).
 
@@ -295,10 +299,8 @@ Auf echten Systemen geprüft:
 über sysfs, NVIDIA über `nvidia-smi`), die Akku-Anzeige auf Laptops (Linux und MacBook),
 Intel-Macs und die Proxmox-Namensauflösung für CTs und VMs (der cgroup-Parser ist per
 Unit-Test abgedeckt; die Namen kommen aus `/etc/pve/{lxc,qemu-server}/*.conf` und
-brauchen root) sowie Netzlaufwerke an echten NFS-/SMB-Servern: bisher getestet mit einem
-FUSE-Test-Dateisystem, das absichtlich nicht mehr antwortet (Anzeige, „no response“,
-kein Hänger, Beenden), die NFS- und SMB-Raten-Parser nur mit Beispieldaten.
-Abweichungen bitte als Issue melden.
+brauchen root) sowie NFS-Mounts an einem echten Server (der NFS-Raten-Parser ist nur
+mit Beispieldaten getestet). Abweichungen bitte als Issue melden.
 
 ## Changelog
 
