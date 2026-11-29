@@ -287,7 +287,9 @@ Checked on real systems:
   temperature (SMC), GPU load and temperature. That a desktop Mac shows no battery is
   checked too.
 - **Network mounts:** an SMB share (`cifs`, behind a systemd automount) on a Proxmox
-  host: size, usage and read/write rates match `df` and `dd`. Hung servers were tested
+  host: size, usage and read/write rates match `df` and `dd`. On the Mac mini M4 the
+  same share via SMB (13T, same numbers) and a WebDAV share; Time Machine's hidden
+  network mount is left out. Hung servers were tested
   with a FUSE test filesystem that stops answering on purpose: "no response", no hang,
   quitting works.
 - **Packages:** `brew install gbomacfly/tap/rbtop` on the Mac mini M4; the `.deb` for

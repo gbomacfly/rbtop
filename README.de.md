@@ -290,6 +290,8 @@ Auf echten Systemen geprüft:
   anzeigt, ist ebenfalls geprüft.
 - **Netzlaufwerke:** eine SMB-Freigabe (`cifs`, hinter einem systemd-Automount) auf
   einem Proxmox-Host: Größe, Belegung und Lese-/Schreibraten passen zu `df` und `dd`.
+  Auf dem Mac mini M4 dieselbe Freigabe per SMB (13T, dieselben Zahlen) und eine
+  WebDAV-Freigabe; der versteckte Netzwerk-Mount von Time Machine bleibt ausgeblendet.
   Hängende Server sind mit einem FUSE-Test-Dateisystem getestet, das absichtlich nicht
   mehr antwortet: „no response“, kein Hänger, Beenden funktioniert.
 - **Pakete:** `brew install gbomacfly/tap/rbtop` auf dem Mac mini M4; das `.deb` für
