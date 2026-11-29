@@ -12,6 +12,7 @@
 
 pub use crate::common::{push, shorten_model, HIST};
 use crate::iokit::{self, HidTemps, IoObj, Smc};
+use crate::netmount::{NetWatch, Remote};
 use std::cell::RefCell;
 use std::collections::{HashMap, VecDeque};
 use std::ffi::CStr;
@@ -288,6 +289,8 @@ pub struct Disk {
     pub mount: String,
     /// io rates available for this disk
     pub io: bool,
+    /// network mount (SMB, NFS, AFP, WebDAV, macFUSE): space comes from a background thread
+    pub remote: Option<Remote>,
     pub total: u64,
     pub used: u64,
     pub free: u64,
@@ -299,6 +302,8 @@ pub struct Disk {
 pub struct Disks {
     pub list: Vec<Disk>,
     filter: String,
+    show_net: bool,
+    watch: NetWatch,
     /// bsd name -> block storage driver (None: not found, don't look again)
     drivers: HashMap<String, Option<IoObj>>,
     prev: HashMap<String, (u64, u64)>,
@@ -306,6 +311,16 @@ pub struct Disks {
 }
 
 const FS_OK: &[&str] = &["apfs", "hfs", "exfat", "msdos", "ntfs", "ufs", "zfs"];
+
+/// Network filesystems: shown below the local disks, read in the background.
+/// autofs is left out (its trigger directories would mount on access).
+const NET_FS: &[&str] = &["smbfs", "nfs", "afpfs", "webdav", "macfuse", "osxfuse"];
+
+/// Network mounts worth a line: the shares in /Volumes (or wherever mounted),
+/// not hidden ones such as Time Machine's /Volumes/.timemachine/...
+pub fn wanted_net_mount(mnt: &str, fstype: &str, dontbrowse: bool) -> bool {
+    NET_FS.contains(&fstype) && !dontbrowse && !mnt.split('/').any(|c| c.starts_with('.')) && !mnt.starts_with("/System/Volumes/")
+}
 
 /// "disk3s1s1" -> ["disk3s1s1", "disk3s1", "disk3"]: the sealed system snapshot
 /// may not exist as its own IOMedia, so the parents are tried in turn.
@@ -349,14 +364,22 @@ pub fn wanted_mount(mnt: &str, fstype: &str, dontbrowse: bool) -> bool {
 }
 
 impl Disks {
-    pub fn new(filter: &str) -> Disks {
-        let mut d = Disks { list: Vec::new(), filter: filter.to_string(), drivers: HashMap::new(), prev: HashMap::new(), last_io: Instant::now() };
+    pub fn new(filter: &str, show_net: bool, update_ms: u64) -> Disks {
+        let mut d = Disks { list: Vec::new(), filter: filter.to_string(), show_net, watch: NetWatch::new(update_ms), drivers: HashMap::new(), prev: HashMap::new(), last_io: Instant::now() };
         d.collect();
         d
     }
 
     pub fn set_filter(&mut self, f: &str) {
         self.filter = f.to_string();
+    }
+
+    pub fn set_show_net(&mut self, on: bool) {
+        self.show_net = on;
+    }
+
+    pub fn set_interval(&self, update_ms: u64) {
+        self.watch.set_interval(update_ms);
     }
 
     fn passes(&self, mount: &str) -> bool {
@@ -376,6 +399,7 @@ impl Disks {
     pub fn collect(&mut self) {
         // getmntinfo(MNT_NOWAIT) is cheap, so mounts are re-read every tick
         let mut new: Vec<(Disk, String)> = Vec::new();
+        let mut net: Vec<Disk> = Vec::new();
         unsafe {
             let mut mnts: *mut libc::statfs = std::ptr::null_mut();
             // MNT_NOWAIT: cached values, never blocks on a hung network mount
@@ -387,17 +411,25 @@ impl Disks {
                 let mnt = CStr::from_ptr(s.f_mntonname.as_ptr()).to_string_lossy().into_owned();
                 let fstype = CStr::from_ptr(s.f_fstypename.as_ptr()).to_string_lossy().into_owned();
                 let dontbrowse = (s.f_flags & libc::MNT_DONTBROWSE as u32) != 0;
+                let from = CStr::from_ptr(s.f_mntfromname.as_ptr()).to_string_lossy().into_owned();
+                if self.show_net && wanted_net_mount(&mnt, &fstype, dontbrowse) && self.passes(&mnt) {
+                    // the cached getmntinfo numbers of a network mount can be stale:
+                    // the real values come from the background worker
+                    let prev = self.list.iter_mut().find(|d| d.mount == mnt).and_then(|d| d.remote.take());
+                    let rem = prev.unwrap_or_else(|| Remote::new(&from));
+                    net.push(Disk { name: disk_name(&mnt), mount: mnt, io: false, remote: Some(rem), total: 0, used: 0, free: 0, used_pct: 0.0, read_bps: 0.0, write_bps: 0.0 });
+                    continue;
+                }
                 if !wanted_mount(&mnt, &fstype, dontbrowse) || !self.passes(&mnt) {
                     continue;
                 }
-                let from = CStr::from_ptr(s.f_mntfromname.as_ptr()).to_string_lossy().into_owned();
                 let bsd = from.strip_prefix("/dev/").unwrap_or("").to_string();
                 let bs = s.f_bsize as u64;
                 let total = s.f_blocks * bs;
                 let avail = s.f_bavail * bs;
                 let used = s.f_blocks.saturating_sub(s.f_bfree) * bs;
                 let used_pct = if used + avail > 0 { used as f32 * 100.0 / (used + avail) as f32 } else { 0.0 };
-                new.push((Disk { name: disk_name(&mnt), mount: mnt, io: false, total, used, free: avail, used_pct, read_bps: 0.0, write_bps: 0.0 }, bsd));
+                new.push((Disk { name: disk_name(&mnt), mount: mnt, io: false, remote: None, total, used, free: avail, used_pct, read_bps: 0.0, write_bps: 0.0 }, bsd));
             }
         }
         // io rates: per physical driver; APFS volumes report their physical store
@@ -438,6 +470,14 @@ impl Disks {
             let r = new.remove(pos);
             new.insert(0, r);
         }
+        // network mounts below the local disks; never statfs them here
+        self.watch.sync(net.iter().map(|d| d.mount.as_str()));
+        for d in net.iter_mut() {
+            if let Some(rem) = &mut d.remote {
+                rem.update(self.watch.get(&d.mount), &mut d.total, &mut d.used, &mut d.free, &mut d.used_pct);
+            }
+        }
+        new.extend(net);
         self.list = new;
     }
 }
@@ -682,5 +722,21 @@ mod tests {
         assert_eq!(bsd_candidates("disk3s1s1"), ["disk3s1s1", "disk3s1", "disk3"]);
         assert_eq!(bsd_candidates("disk5s2"), ["disk5s2", "disk5"]);
         assert_eq!(bsd_candidates("disk12"), ["disk12"]);
+    }
+}
+
+#[cfg(test)]
+mod net_tests {
+    use super::*;
+    #[test]
+    fn network_mounts() {
+        assert!(wanted_net_mount("/Volumes/Media", "smbfs", false));
+        assert!(wanted_net_mount("/Volumes/backup", "nfs", false));
+        assert!(wanted_net_mount("/Users/sascha/mnt/pve", "macfuse", false));
+        // Time Machine's hidden network backup mount
+        assert!(!wanted_net_mount("/Volumes/.timemachine/nas._smb._tcp.local/1234/TM", "smbfs", false));
+        assert!(!wanted_net_mount("/Volumes/Media", "smbfs", true));
+        assert!(!wanted_net_mount("/System/Volumes/Data/home", "autofs", false));
+        assert!(!wanted_net_mount("/Volumes/USB", "exfat", false));
     }
 }

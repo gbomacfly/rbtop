@@ -5,15 +5,24 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Network mounts in the disks box, below the local disks: NFS, SMB/CIFS, Ceph,
+  GlusterFS, sshfs, rclone, s3fs, davfs on Linux; SMB, NFS, AFP, WebDAV and
+  macFUSE on macOS. Each line shows the server name; NFS mounts (and SMB shares,
+  where the kernel reports it) show read/write rates.
+- Network mounts are read by one background thread per mount, never in the main
+  loop: a server that stops answering shows as **no response** (in red, with the
+  last known size) once a request has been pending for 3 s, so within roughly the
+  update interval plus 3 s; rbtop itself never hangs, and quitting works
+  at once. Option `show_net_disks` (default on) hides them.
+- `SECURITY.md`: how to report security problems privately.
+
 ### Changed
 - crates.io releases use Trusted Publishing (OIDC, short-lived token per run)
   instead of a stored API token.
 - Dependabot keeps the pinned GitHub Actions and the `libc` crate up to date.
 - CI: actions/checkout 7.0.1 and action-gh-release 3.0.4 (Node 24); checkout no
   longer stores git credentials in the workspace (`persist-credentials: false`).
-
-### Added
-- `SECURITY.md`: how to report security problems privately.
 
 ## [0.3.4] - 2026-11-28
 

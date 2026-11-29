@@ -23,6 +23,7 @@ pub struct Config {
     pub mem_graphs: bool,
     pub show_swap: bool,
     pub show_battery: bool,
+    pub show_net_disks: bool,
     pub show_gpu: bool,
     pub show_containers: bool,
     pub net_device: String,
@@ -48,6 +49,7 @@ impl Default for Config {
             mem_graphs: false,
             show_swap: true,
             show_battery: true,
+            show_net_disks: true,
             show_gpu: true,
             show_containers: true,
             net_device: String::new(),
@@ -93,6 +95,7 @@ pub const OPTIONS: &[OptDef] = &[
     OptDef { key: "mem_graphs", kind: Kind::Bool, desc: &["Show graphs instead of meters", "for memory values.", "(bashtop issue #73)"] },
     OptDef { key: "show_swap", kind: Kind::Bool, desc: &["Show swap (and zram) in mem box.", "(bashtop issue #119)"] },
     OptDef { key: "show_battery", kind: Kind::Bool, desc: &["Show battery status in cpu box", "if a battery is found.", "(bashtop issue #199)"] },
+    OptDef { key: "show_net_disks", kind: Kind::Bool, desc: &["Show network mounts (NFS, SMB,", "sshfs, rclone ...) below the disks.", "", "Read in the background: a server", "that stops answering shows as", "\"no response\", rbtop never hangs."] },
     OptDef { key: "show_gpu", kind: Kind::Bool, desc: &["Show GPU load/vram/temp in cpu box.", "AMD via sysfs, NVIDIA via a single", "long-running nvidia-smi.", "(bashtop issues #26, #221)"] },
     OptDef { key: "show_containers", kind: Kind::Bool, desc: &["Detect containers per process", "(Docker, Podman, LXC/Proxmox CT, VMs).", "Shown in detail view, filterable.", "(bashtop issue #97)"] },
     OptDef { key: "net_device", kind: Kind::Str, desc: &["Network device to show at start.", "Empty = interface of default route."] },
@@ -135,6 +138,7 @@ impl Config {
             "mem_graphs" => self.mem_graphs.to_string(),
             "show_swap" => self.show_swap.to_string(),
             "show_battery" => self.show_battery.to_string(),
+            "show_net_disks" => self.show_net_disks.to_string(),
             "show_gpu" => self.show_gpu.to_string(),
             "show_containers" => self.show_containers.to_string(),
             "net_device" => self.net_device.clone(),
@@ -171,6 +175,7 @@ impl Config {
             "mem_graphs" => self.mem_graphs = b(v),
             "show_swap" => self.show_swap = b(v),
             "show_battery" => self.show_battery = b(v),
+            "show_net_disks" => self.show_net_disks = b(v),
             "show_gpu" => self.show_gpu = b(v),
             "show_containers" => self.show_containers = b(v),
             "net_device" => self.net_device = v.into(),
@@ -268,9 +273,7 @@ mod tests {
         // config_dir() reads XDG_CONFIG_HOME; tests in this binary run in threads,
         // and no other test touches the config, so setting it here is fine
         std::env::set_var("XDG_CONFIG_HOME", &dir);
-        let mut c = Config::default();
-        c.draw_clock = "%H:%M \"x\"".into();
-        c.update_ms = 1234;
+        let c = Config { draw_clock: "%H:%M \"x\"".into(), update_ms: 1234, ..Default::default() };
         c.save();
         let l = Config::load();
         assert_eq!(l.draw_clock, "%H:%M \"x\"");

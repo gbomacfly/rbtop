@@ -13,6 +13,7 @@ mod iokit;
 compile_error!("rbtop supports Linux and macOS only");
 mod config;
 mod draw;
+mod netmount;
 mod procs;
 mod term;
 mod theme;
@@ -144,7 +145,7 @@ impl App {
             scr: Screen::new(w, h),
             cpu: Cpu::new(&cfg.custom_cpu_name),
             mem: Mem::new(),
-            disks: Disks::new(&cfg.disks_filter),
+            disks: Disks::new(&cfg.disks_filter, cfg.show_net_disks, cfg.update_ms),
             net: Net::new(&cfg.net_device),
             procs,
             bat: Battery::new(),
@@ -178,6 +179,7 @@ impl App {
         let t = Instant::now();
         self.cpu.collect(self.cfg.check_temp);
         self.mem.collect();
+        self.disks.set_interval(self.cfg.update_ms);
         self.disks.collect();
         self.net.collect();
         self.procs.collect(self.cpu.threads, self.mem.total, self.cfg.proc_per_core, self.cfg.show_containers);
@@ -582,41 +584,86 @@ impl App {
         }
         let x = r.x + 1 + mw + 1;
         let w = inner_w - mw - 1;
+        let has_net = self.disks.list.iter().any(|d| d.remote.is_some());
+        // the "network" divider takes one line
         let n = self.disks.list.len() as i32;
-        let per = if rows >= n * 3 { 3 } else if rows >= n * 2 { 2 } else { 1 };
+        let avail = rows - i32::from(has_net);
+        let per = if avail >= n * 3 { 3 } else if avail >= n * 2 { 2 } else { 1 };
+        let warn = th.cpu[100];
         let mut y = r.y + 1;
+        let mut divider_done = false;
         for d in &self.disks.list {
             if y >= bottom {
                 break;
             }
-            let size = fmt_short(d.total as f64);
-            let io = if d.io && (d.read_bps > 0.0 || d.write_bps > 0.0 || per >= 2) {
+            if d.remote.is_some() && !divider_done {
+                divider_done = true;
+                // ├──┤network├──────┤ across the disks column
+                let dx = r.x + 1 + mw;
+                s.set(dx, y, '├', th.div_line, false);
+                for cx in dx + 1..r.x + r.w - 1 {
+                    s.set(cx, y, '─', th.div_line, false);
+                }
+                s.set(r.x + r.w - 1, y, '┤', th.mem_box, false);
+                tag(s, dx + 2, y, th.div_line, &[("network", th.title, true)]);
+                y += 1;
+                if y >= bottom {
+                    break;
+                }
+            }
+            // network mount: no answer yet / server stopped answering
+            let (stale, unknown) = match &d.remote {
+                Some(rem) => (!rem.responding, !rem.known),
+                None => (false, false),
+            };
+            let size = if unknown { "-".to_string() } else { fmt_short(d.total as f64) };
+            let io = if stale {
+                "no response".to_string()
+            } else if d.io && (d.read_bps > 0.0 || d.write_bps > 0.0 || per >= 2) {
                 format!("r:{} w:{}", fmt_short(d.read_bps), fmt_short(d.write_bps))
             } else {
                 String::new()
             };
-            let namew = (w - size.len() as i32 - 1).max(4);
-            s.text_max(x, y, &d.name, (namew as usize).min(20), th.title, true);
-            if w >= 30 && !io.is_empty() && per >= 2 {
-                let ix = x + w - size.len() as i32 - 1 - io.len() as i32;
-                if ix > x + d.name.chars().count().min(20) as i32 {
-                    s.text(ix, y, &io, th.inactive_fg.max(0x606060), false);
-                }
-            }
+            let io_col = if stale { warn } else { th.inactive_fg.max(0x606060) };
             if per == 1 {
                 // name + used meter + pct in one line
-                let ps = format!("{:>4.0}%", d.used_pct);
                 let nm = 9;
-                let gw = (w - nm - ps.len() as i32 - size.len() as i32 - 1).max(1);
                 s.text_max(x, y, &d.name, nm as usize - 1, th.title, true);
-                meter(s, x + nm, y, gw, d.used_pct, &th.used, th.inactive_fg);
-                s.text(x + nm + gw, y, &ps, th.main_fg, false);
+                if stale || unknown {
+                    let msg = if stale { "no response" } else { "" };
+                    s.text_max(x + nm, y, msg, (w - nm - size.len() as i32 - 1).max(0) as usize, warn, false);
+                } else {
+                    let ps = format!("{:>4.0}%", d.used_pct);
+                    let gw = (w - nm - ps.len() as i32 - size.len() as i32 - 1).max(1);
+                    meter(s, x + nm, y, gw, d.used_pct, &th.used, th.inactive_fg);
+                    s.text(x + nm + gw, y, &ps, th.main_fg, false);
+                }
                 s.text(x + w - size.len() as i32, y, &size, th.main_fg, false);
                 y += 1;
                 continue;
             }
+            let namew = (w - size.len() as i32 - 1).max(4);
+            let mut nx = s.text_max(x, y, &d.name, (namew as usize).min(20), th.title, true);
+            // server name after the share name, dimmed
+            if let Some(rem) = &d.remote {
+                let room = x + w - size.len() as i32 - 1 - io.len() as i32 - 1 - (nx + 1);
+                if room >= 3 {
+                    nx = s.text_max(nx + 1, y, &rem.server, room.min(16) as usize, th.inactive_fg.max(0x606060), false);
+                }
+            }
+            if w >= 30 && !io.is_empty() {
+                let ix = x + w - size.len() as i32 - 1 - io.len() as i32;
+                if ix > nx {
+                    s.text(ix, y, &io, io_col, stale);
+                }
+            }
             s.text(x + w - size.len() as i32, y, &size, th.main_fg, false);
             y += 1;
+            if unknown {
+                // nothing to show yet: skip the meter lines, keep the layout
+                y += per - 1;
+                continue;
+            }
             let lines: [(&str, f32, u64, &theme::Gradient); 2] = [("Used:", d.used_pct, d.used, &th.used), ("Free:", 100.0 - d.used_pct, d.free, &th.free)];
             for (i, (label, pct, val, grad)) in lines.iter().enumerate() {
                 // per == 2: "Used" only, per == 3: "Used" and "Free"
@@ -1304,6 +1351,7 @@ impl App {
         match key {
             "color_theme" => self.th = Theme::load(&self.cfg.color_theme),
             "disks_filter" => self.disks.set_filter(&self.cfg.disks_filter),
+            "show_net_disks" => self.disks.set_show_net(self.cfg.show_net_disks),
             "custom_cpu_name" => {
                 if !self.cfg.custom_cpu_name.is_empty() {
                     self.cpu.model = self.cfg.custom_cpu_name.clone()

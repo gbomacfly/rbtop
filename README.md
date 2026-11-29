@@ -191,6 +191,7 @@ all of its descendants (requested in #185, e.g. to pause Blender render jobs).
 | #185 | SIGSTOP/SIGCONT, also for child processes | ✅ key `p`, "+Tree" option |
 | #199 | Battery level | ✅ in the CPU box title bar with charge/discharge symbol |
 | – | Mouse support (added later in bpytop) | ✅ |
+| – | Network mounts | ✅ NFS, SMB/CIFS, sshfs, rclone, Ceph, … below the local disks with the server name; NFS (and SMB) with read/write rates. Read in the background: a server that stops answering shows as **no response**, rbtop never hangs (option `show_net_disks`) |
 | #230 | More themes | ✅ loads all bashtop/bpytop/btop `.theme` files unchanged, the 9 original themes are bundled |
 | #93 | Box with a custom command (tail -f …) | ❌ not implemented |
 | #231 | Output to a spare VT | ❌ not needed: `openvt -s -- rbtop` |
@@ -224,7 +225,7 @@ from the native interfaces instead of `/proc`:
 | Processes | `libproc` (`proc_pidinfo`), command line via `sysctl KERN_PROCARGS2` |
 | Process I/O (detailed view) | `proc_pid_rusage` |
 | Network | `sysctl NET_RT_IFLIST2` (64-bit counters) |
-| Disks | `getmntinfo`: `/` as `root` plus external volumes (on APFS the Data volume shares its container with `/` and would only repeat the same numbers) |
+| Disks | `getmntinfo`: `/` as `root` plus external volumes (on APFS the Data volume shares its container with `/` and would only repeat the same numbers); network shares (SMB, NFS, AFP, WebDAV, macFUSE) below them, read with `statfs` in the background |
 | Disk I/O | IOKit `IOBlockStorageDriver` statistics; APFS volumes show the rate of their physical SSD |
 | CPU/GPU temperature | SMC (`Tp*`/`Te*` and `Tg*` on Apple Silicon, `TC0P` on Intel), IOHID sensors as fallback |
 | GPU load | IOKit `IOAccelerator` "PerformanceStatistics" |
@@ -260,7 +261,7 @@ Original options: `color_theme`, `update_ms`, `proc_sorting`, `proc_reversed`,
 prefix), `hires_graphs`.
 
 New: `mem_graphs`, `show_swap`, `show_battery`, `show_gpu`, `show_containers`,
-`net_device`, `mouse`.
+`show_net_disks`, `net_device`, `mouse`.
 
 Themes are looked up in `~/.config/rbtop/themes`, the theme folders of
 bashtop/bpytop/btop, `/usr/{local/,}share/{rbtop,bashtop,bpytop,btop}/themes`,
@@ -291,8 +292,10 @@ Checked on real systems:
 **Not yet tested on real hardware:** Linux temperature sensors and GPU (AMD via sysfs,
 NVIDIA via `nvidia-smi`), the battery display on laptops (Linux and MacBook), Intel Macs
 and the Proxmox name resolution for CTs and VMs (the cgroup parser is covered by unit
-tests; the names come from `/etc/pve/{lxc,qemu-server}/*.conf` and need root). Please
-report deviations as an issue.
+tests; the names come from `/etc/pve/{lxc,qemu-server}/*.conf` and need root), and
+network mounts against real NFS/SMB servers: so far tested with a FUSE test filesystem
+that stops answering on purpose (display, "no response", no hang, quitting), the NFS
+and SMB rate parsers only with sample data. Please report deviations as an issue.
 
 ## Changelog
 

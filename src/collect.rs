@@ -9,6 +9,8 @@ use std::io::BufRead;
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
+use crate::netmount::{NetWatch, Remote};
+
 // ======================================================================= CPU
 
 #[derive(Default)]
@@ -375,6 +377,10 @@ pub struct Disk {
     pub mount: String,
     /// io rates available for this disk
     pub io: bool,
+    /// network mount (NFS, SMB, sshfs, ...): space comes from a background thread
+    pub remote: Option<Remote>,
+    /// which network io counters apply (None: local disk)
+    net_kind: Option<NetKind>,
     dev: String,
     pub total: u64,
     pub used: u64,
@@ -387,12 +393,34 @@ pub struct Disk {
     pub write_bps: f64,
 }
 
+#[derive(Clone, Copy, PartialEq)]
+enum NetKind {
+    Nfs,
+    Cifs,
+    Other,
+}
+
 pub struct Disks {
     pub list: Vec<Disk>,
     last_scan: Option<Instant>,
     last_io: Instant,
     filter: String,
+    show_net: bool,
+    watch: NetWatch,
     buf: String,
+}
+
+/// Network filesystems: shown below the local disks, read in the background.
+/// autofs itself is left out: statvfs on its trigger directory would mount.
+const NET_FS: &[&str] = &["nfs", "nfs4", "cifs", "smb3", "smbfs", "ceph", "glusterfs", "afs", "davfs", "fuse.sshfs", "fuse.rclone", "fuse.s3fs", "fuse.glusterfs", "fuse.davfs2"];
+
+fn net_kind(fs: &str) -> Option<NetKind> {
+    match fs {
+        "nfs" | "nfs4" => Some(NetKind::Nfs),
+        "cifs" | "smb3" | "smbfs" => Some(NetKind::Cifs),
+        _ if NET_FS.contains(&fs) => Some(NetKind::Other),
+        _ => None,
+    }
 }
 
 const FS_OK: &[&str] = &["ext2", "ext3", "ext4", "xfs", "btrfs", "zfs", "f2fs", "vfat", "exfat", "ntfs", "ntfs3", "fuseblk", "jfs", "reiserfs", "bcachefs", "hfsplus", "apfs"];
@@ -409,8 +437,8 @@ fn unescape_mount(s: &str) -> String {
 }
 
 impl Disks {
-    pub fn new(filter: &str) -> Disks {
-        let mut d = Disks { list: Vec::new(), last_scan: None, last_io: Instant::now(), filter: filter.to_string(), buf: String::with_capacity(8192) };
+    pub fn new(filter: &str, show_net: bool, update_ms: u64) -> Disks {
+        let mut d = Disks { list: Vec::new(), last_scan: None, last_io: Instant::now(), filter: filter.to_string(), show_net, watch: NetWatch::new(update_ms), buf: String::with_capacity(8192) };
         d.collect();
         d
     }
@@ -418,6 +446,15 @@ impl Disks {
     pub fn set_filter(&mut self, f: &str) {
         self.filter = f.to_string();
         self.last_scan = None;
+    }
+
+    pub fn set_show_net(&mut self, on: bool) {
+        self.show_net = on;
+        self.last_scan = None;
+    }
+
+    pub fn set_interval(&self, update_ms: u64) {
+        self.watch.set_interval(update_ms);
     }
 
     fn passes(&self, mount: &str) -> bool {
@@ -443,7 +480,8 @@ impl Disks {
         for l in mounts.lines() {
             let mut it = l.split_ascii_whitespace();
             let (Some(dev), Some(mnt), Some(fs)) = (it.next(), it.next(), it.next()) else { continue };
-            if !FS_OK.contains(&fs) {
+            let net = net_kind(fs);
+            if !FS_OK.contains(&fs) && !(self.show_net && net.is_some()) {
                 continue;
             }
             let mnt = unescape_mount(mnt);
@@ -473,6 +511,10 @@ impl Disks {
                 new.push(d);
                 continue;
             }
+            if let Some(kind) = net {
+                new.push(Disk { name: disk_name(&mnt), mount: mnt, io: false, remote: Some(Remote::new(dev)), net_kind: Some(kind), dev: dev.to_string(), total: 0, used: 0, free: 0, used_pct: 0.0, io_dev: None, zfs_objset: None, prev_rw: None, read_bps: 0.0, write_bps: 0.0 });
+                continue;
+            }
             let (io_dev, zfs_objset) = if fs == "zfs" {
                 (None, find_zfs_objset(dev))
             } else {
@@ -480,13 +522,15 @@ impl Disks {
                 (canon.or_else(|| dev.rsplit('/').next().map(String::from)), None)
             };
             let io = io_dev.is_some() || zfs_objset.is_some();
-            new.push(Disk { name: disk_name(&mnt), mount: mnt, io, dev: dev.to_string(), total: 0, used: 0, free: 0, used_pct: 0.0, io_dev, zfs_objset, prev_rw: None, read_bps: 0.0, write_bps: 0.0 });
+            new.push(Disk { name: disk_name(&mnt), mount: mnt, io, remote: None, net_kind: None, dev: dev.to_string(), total: 0, used: 0, free: 0, used_pct: 0.0, io_dev, zfs_objset, prev_rw: None, read_bps: 0.0, write_bps: 0.0 });
         }
-        // root first, rest in mount order
+        // root first, rest in mount order, network mounts after the local disks
         if let Some(pos) = new.iter().position(|d| d.mount == "/") {
             let r = new.remove(pos);
             new.insert(0, r);
         }
+        new.sort_by_key(|d| d.remote.is_some()); // stable: keeps the order within each group
+        self.watch.sync(new.iter().filter(|d| d.remote.is_some()).map(|d| d.mount.as_str()));
         self.list = new;
         self.last_scan = Some(Instant::now());
     }
@@ -496,6 +540,11 @@ impl Disks {
             self.scan();
         }
         for d in self.list.iter_mut() {
+            if let Some(rem) = &mut d.remote {
+                // never statvfs a network mount here: it can block for minutes
+                rem.update(self.watch.get(&d.mount), &mut d.total, &mut d.used, &mut d.free, &mut d.used_pct);
+                continue;
+            }
             let Ok(c) = std::ffi::CString::new(d.mount.as_str()) else { continue };
             let mut s: libc::statvfs = unsafe { std::mem::zeroed() };
             if unsafe { libc::statvfs(c.as_ptr(), &mut s) } == 0 {
@@ -530,6 +579,26 @@ impl Disks {
                 }
             }
         }
+        // network io: NFS per mount from mountstats, SMB per share from cifs/Stats
+        // (both are kernel counters, reading them never waits for the server)
+        for (kind, path) in [(NetKind::Nfs, "/proc/self/mountstats"), (NetKind::Cifs, "/proc/fs/cifs/Stats")] {
+            if !self.list.iter().any(|d| d.net_kind == Some(kind)) || !read_to(path, &mut self.buf) {
+                continue;
+            }
+            let stats = if kind == NetKind::Nfs { parse_mountstats(&self.buf) } else { parse_cifs_stats(&self.buf) };
+            for d in self.list.iter_mut().filter(|d| d.net_kind == Some(kind)) {
+                // NFS is matched by mountpoint, SMB by share (//server/share)
+                let key = if kind == NetKind::Nfs { d.mount.clone() } else { unc_key(&d.dev) };
+                if let Some(&(_, r, w)) = stats.iter().find(|(k, _, _)| *k == key) {
+                    d.io = true;
+                    if let Some((pr, pw)) = d.prev_rw {
+                        d.read_bps = r.saturating_sub(pr) as f64 / dt;
+                        d.write_bps = w.saturating_sub(pw) as f64 / dt;
+                    }
+                    d.prev_rw = Some((r, w));
+                }
+            }
+        }
         for d in self.list.iter_mut() {
             if let Some(p) = &d.zfs_objset {
                 if read_to(p, &mut self.buf) {
@@ -551,6 +620,61 @@ impl Disks {
             }
         }
     }
+}
+
+/// NFS bytes per mountpoint from /proc/self/mountstats: (mount, read, written),
+/// the bytes that actually went to/came from the server.
+fn parse_mountstats(s: &str) -> Vec<(String, u64, u64)> {
+    let mut out = Vec::new();
+    let mut cur: Option<String> = None;
+    for l in s.lines() {
+        if let Some(rest) = l.strip_prefix("device ") {
+            // device <source> mounted on <mount> with fstype nfs4 statvers=1.1
+            let mut it = rest.split(' ');
+            cur = it.position(|w| w == "on").and_then(|_| it.next()).map(unescape_mount);
+        } else if let (Some(m), Some(rest)) = (&cur, l.trim_start().strip_prefix("bytes:")) {
+            // normal r/w, direct r/w, server r/w, pages r/w
+            let f: Vec<u64> = rest.split_ascii_whitespace().filter_map(|x| x.parse().ok()).collect();
+            if f.len() >= 6 {
+                out.push((m.clone(), f[4], f[5]));
+            }
+            cur = None;
+        }
+    }
+    out
+}
+
+/// SMB bytes per share from /proc/fs/cifs/Stats: (share key, read, written).
+/// SMB2/3 print "Bytes read: X  Bytes written: Y", SMB1 "Reads: N Bytes: X" and
+/// "Writes: N Bytes: Y".
+fn parse_cifs_stats(s: &str) -> Vec<(String, u64, u64)> {
+    let mut out: Vec<(String, u64, u64)> = Vec::new();
+    let num_after = |l: &str, key: &str| l.split(key).nth(1).and_then(|r| r.split_ascii_whitespace().next()).and_then(|x| x.parse::<u64>().ok());
+    for l in s.lines() {
+        let t = l.trim();
+        // "1) \\nas\share" (optionally followed by DISCONNECTED)
+        if let Some((n, rest)) = t.split_once(") ") {
+            if !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()) && rest.starts_with("\\") {
+                out.push((unc_key(rest.split_ascii_whitespace().next().unwrap_or(rest)), 0, 0));
+                continue;
+            }
+        }
+        let Some(cur) = out.last_mut() else { continue };
+        if t.starts_with("Bytes read:") {
+            cur.1 = num_after(t, "Bytes read:").unwrap_or(cur.1);
+            cur.2 = num_after(t, "Bytes written:").unwrap_or(cur.2);
+        } else if t.starts_with("Reads:") && t.contains("Bytes:") {
+            cur.1 = num_after(t, "Bytes:").unwrap_or(cur.1);
+        } else if t.starts_with("Writes:") && t.contains("Bytes:") {
+            cur.2 = num_after(t, "Bytes:").unwrap_or(cur.2);
+        }
+    }
+    out
+}
+
+/// "//NAS/Share", "\\nas\share" -> "//nas/share"
+fn unc_key(s: &str) -> String {
+    s.replace('\\', "/").trim_end_matches('/').to_lowercase()
 }
 
 /// Display name for a mountpoint. OpenMediaVault-style `/srv/dev-disk-by-label-raid`
@@ -1024,6 +1148,53 @@ mod tests {
         unsafe { libc::waitpid(pid, std::ptr::null_mut(), 0) };
         let mask = u64::from_str_radix(s.trim().trim_start_matches("SigIgn:").trim(), 16).expect("SigIgn line");
         assert_eq!(mask & (1 << (libc::SIGPIPE - 1)), 0, "{s}");
+    }
+    #[test]
+    fn nfs_mountstats() {
+        let s = "device proc mounted on /proc with fstype proc
+device nas:/export/media mounted on /mnt/nas\\040media with fstype nfs4 statvers=1.1
+	opts:	rw,vers=4.2,rsize=1048576
+	age:	1234
+	bytes:	100 200 0 0 5000 7000 3 4
+	RPC iostats version: 1.1  p/v: 100003/4 (nfs)
+device 192.168.1.10:/volume1/backup mounted on /mnt/pve/backup with fstype nfs statvers=1.1
+	bytes:	1 2 3 4 10 20 5 6
+";
+        assert_eq!(parse_mountstats(s), vec![("/mnt/nas media".to_string(), 5000, 7000), ("/mnt/pve/backup".to_string(), 10, 20)]);
+    }
+    #[test]
+    fn cifs_stats() {
+        let s = "Resources in use
+CIFS Session: 2
+Share (unique mount targets): 3
+SMB Request/Response Buffer: 2 Pool size: 6
+Operations (MIDs): 0
+
+0 session 0 share reconnects
+Total vfs operations: 120 maximum at one time: 2
+
+Max requests in flight: 3
+1) \\\\NAS\\Media
+SMBs: 98
+Bytes read: 4096  Bytes written: 1024
+TreeConnects: 1 total 0 failed
+Reads: 3 total 0 failed
+2) \\\\oldbox\\share	DISCONNECTED 
+SMBs: 4
+Reads:  2 Bytes: 512
+Writes: 1 Bytes: 128
+";
+        assert_eq!(parse_cifs_stats(s), vec![("//nas/media".to_string(), 4096, 1024), ("//oldbox/share".to_string(), 512, 128)]);
+        assert_eq!(unc_key("//NAS/Media/"), "//nas/media");
+    }
+    #[test]
+    fn network_fs_kinds() {
+        assert!(net_kind("nfs4") == Some(NetKind::Nfs));
+        assert!(net_kind("cifs") == Some(NetKind::Cifs));
+        assert!(net_kind("fuse.sshfs") == Some(NetKind::Other));
+        assert!(net_kind("autofs").is_none());
+        assert!(net_kind("ext4").is_none());
+        assert!(net_kind("fuse.gvfsd-fuse").is_none());
     }
     #[test]
     fn disk_names() {

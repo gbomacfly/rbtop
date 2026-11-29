@@ -192,6 +192,7 @@ alle seine Nachfahren (Wunsch aus #185, z. B. Blender-Renderjobs pausieren).
 | #185 | SIGSTOP/SIGCONT, auch für Kindprozesse | ✅ Taste `p`, Option „+Tree“ |
 | #199 | Akkustand | ✅ in der CPU-Box-Titelleiste mit Lade-/Entladesymbol |
 | – | Maussteuerung (in bpytop nachgereicht) | ✅ |
+| – | Netzlaufwerke | ✅ NFS, SMB/CIFS, sshfs, rclone, Ceph, … unter den lokalen Disks mit Server-Namen; NFS (und SMB) mit Lese-/Schreibraten. Abfrage im Hintergrund: ein Server, der nicht mehr antwortet, erscheint als **no response**, rbtop hängt nie (Option `show_net_disks`) |
 | #230 | Weitere Themes | ✅ lädt alle bashtop/bpytop/btop-`.theme`-Dateien unverändert, 9 Original-Themes liegen bei |
 | #93 | Box mit eigenem Kommando (tail -f …) | ❌ nicht umgesetzt |
 | #231 | Ausgabe auf freie VT umleiten | ❌ nicht nötig: `openvt -s -- rbtop` |
@@ -224,7 +225,7 @@ derselben Config. Die Daten kommen aus den nativen Schnittstellen statt aus `/pr
 | Prozesse | `libproc` (`proc_pidinfo`), Kommandozeile über `sysctl KERN_PROCARGS2` |
 | Prozess-I/O (Detailansicht) | `proc_pid_rusage` |
 | Netzwerk | `sysctl NET_RT_IFLIST2` (64-Bit-Zähler) |
-| Disks | `getmntinfo`: `/` als `root` und externe Volumes (das Data-Volume teilt sich bei APFS den Container mit `/` und würde nur dieselben Zahlen wiederholen) |
+| Disks | `getmntinfo`: `/` als `root` und externe Volumes (das Data-Volume teilt sich bei APFS den Container mit `/` und würde nur dieselben Zahlen wiederholen); Netzlaufwerke (SMB, NFS, AFP, WebDAV, macFUSE) darunter, per `statfs` im Hintergrund gelesen |
 | Disk-I/O | IOKit `IOBlockStorageDriver`-Statistiken; APFS-Volumes zeigen die Rate ihrer physischen SSD |
 | CPU-/GPU-Temperatur | SMC (`Tp*`/`Te*` bzw. `Tg*` auf Apple Silicon, `TC0P` auf Intel), Fallback IOHID-Sensoren |
 | GPU-Last | IOKit `IOAccelerator` „PerformanceStatistics“ |
@@ -260,7 +261,7 @@ Original-Optionen: `color_theme`, `update_ms`, `proc_sorting`, `proc_reversed`,
 `hires_graphs`.
 
 Neu: `mem_graphs`, `show_swap`, `show_battery`, `show_gpu`, `show_containers`,
-`net_device`, `mouse`.
+`show_net_disks`, `net_device`, `mouse`.
 
 Themes werden gesucht in `~/.config/rbtop/themes`, den Theme-Ordnern von
 bashtop/bpytop/btop, `/usr/{local/,}share/{rbtop,bashtop,bpytop,btop}/themes`,
@@ -294,7 +295,10 @@ Auf echten Systemen geprüft:
 über sysfs, NVIDIA über `nvidia-smi`), die Akku-Anzeige auf Laptops (Linux und MacBook),
 Intel-Macs und die Proxmox-Namensauflösung für CTs und VMs (der cgroup-Parser ist per
 Unit-Test abgedeckt; die Namen kommen aus `/etc/pve/{lxc,qemu-server}/*.conf` und
-brauchen root). Abweichungen bitte als Issue melden.
+brauchen root) sowie Netzlaufwerke an echten NFS-/SMB-Servern: bisher getestet mit einem
+FUSE-Test-Dateisystem, das absichtlich nicht mehr antwortet (Anzeige, „no response“,
+kein Hänger, Beenden), die NFS- und SMB-Raten-Parser nur mit Beispieldaten.
+Abweichungen bitte als Issue melden.
 
 ## Changelog
 
