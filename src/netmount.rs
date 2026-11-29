@@ -237,12 +237,41 @@ pub fn server_name(source: &str) -> String {
     short_host(host)
 }
 
-/// An IP address in full, a host name without its domain.
+/// An IP address in full, a host name without its domain. macOS writes Bonjour
+/// names URL-encoded ("gbodocker%20-%20SMB%5C%2FCIFS._smb._tcp.local."): those
+/// are decoded and cut at the service type ("gbodocker - SMB/CIFS").
 fn short_host(host: &str) -> String {
+    let host = percent_decode(host);
     if host.parse::<std::net::IpAddr>().is_ok() {
-        return host.to_string();
+        return host;
     }
-    host.split('.').next().unwrap_or(host).to_string()
+    if let Some(i) = host.find("._") {
+        return host[..i].replace("\\/", "/").replace("\\.", ".");
+    }
+    host.split('.').next().unwrap_or(&host).to_string()
+}
+
+/// "%20" -> " "; invalid sequences are kept as they are.
+fn percent_decode(s: &str) -> String {
+    if !s.contains('%') {
+        return s.to_string();
+    }
+    let b = s.as_bytes();
+    let mut out = Vec::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+        let hex = |c: u8| (c as char).to_digit(16);
+        if b[i] == b'%' && i + 2 < b.len() {
+            if let (Some(h), Some(l)) = (hex(b[i + 1]), hex(b[i + 2])) {
+                out.push((h * 16 + l) as u8);
+                i += 3;
+                continue;
+            }
+        }
+        out.push(b[i]);
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).into_owned()
 }
 
 #[cfg(test)]
@@ -264,6 +293,11 @@ mod tests {
         assert_eq!(server_name("https://192.168.178.84/remote.php/dav/files/sascha"), "192.168.178.84");
         assert_eq!(server_name("https://user@cloud.example.org:8443/dav"), "cloud");
         assert_eq!(server_name("http://[fd00::2]:8080/dav"), "fd00::2");
+        assert_eq!(server_name("//macfly@gbodocker.local./raid"), "gbodocker");
+        assert_eq!(server_name("https://192.168.178.84:3923/"), "192.168.178.84");
+        assert_eq!(server_name("//macfly@gbodocker%20-%20SMB%5C%2FCIFS._smb._tcp.local./TimeMachine"), "gbodocker - SMB/CIFS");
+        assert_eq!(server_name("//nas%2/x"), "nas%2");
+        assert_eq!(server_name("//n%41s/x"), "nAs");
     }
 
     fn fixed(_: &str) -> Option<Space> {

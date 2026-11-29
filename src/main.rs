@@ -645,8 +645,9 @@ impl App {
             }
             let namew = (w - size.len() as i32 - 1).max(4);
             let mut nx = s.text_max(x, y, &d.name, (namew as usize).min(20), th.title, true);
-            // server name after the share name, dimmed
-            if let Some(rem) = &d.remote {
+            // server name after the share name, dimmed (not when both are the same,
+            // e.g. a WebDAV share mounted as /Volumes/192.168.178.84)
+            if let Some(rem) = d.remote.as_ref().filter(|r| r.server != d.name) {
                 let room = x + w - size.len() as i32 - 1 - io.len() as i32 - 1 - (nx + 1);
                 if room >= 3 {
                     nx = s.text_max(nx + 1, y, &rem.server, room.min(16) as usize, th.inactive_fg.max(0x606060), false);
