@@ -5,7 +5,7 @@ CPU at ~70 processes, CPU at ~1070 processes, memory (RSS), key latency.
 Writes light and dark variants in English and German:
   docs/bench-{en,de}-{light,dark}.svg
 
-Usage: python3 bench/plot.py bench/results-2026-11-28.jsonl
+Usage: python3 bench/plot.py bench/results-2026-11-29.jsonl
 """
 import json, statistics, sys, os
 

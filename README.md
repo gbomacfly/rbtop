@@ -68,10 +68,11 @@ shasum -a 256 -c rbtop-v0.3.4-x86_64-unknown-linux-musl.tar.gz.sha256
 
 ## Speed
 
-Benchmark from 2026-11-28: rbtop 0.3.1 against bashtop 0.9.25, in both bashtop modes
+Benchmark from 2026-11-29: rbtop 0.4.1 against bashtop 0.9.25, in both bashtop modes
 (psutil = the default when psutil is installed; pure bash). Same conditions for all:
 Linux VM with 2 vCPUs (x86_64), 160×45 terminal, 2500 ms update interval, two runs of
-60 s each after 6 s of warm-up.
+60 s each after 6 s of warm-up. rbtop runs with its defaults, which here includes one
+network mount (an rclone mount of the VM) read in the background.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/bench-en-dark.svg">
@@ -82,29 +83,29 @@ Linux VM with 2 vCPUs (x86_64), 160×45 terminal, 2500 ms update interval, two r
 
 | | rbtop | bashtop bash | bashtop psutil |
 |---|---|---|---|
-| CPU (% of one core) | **0.07 %** | 7.8 % (×117) | 9.4 % (×140) |
-| Memory (RSS) | **3.5 MiB** | 16.8 MiB (×5) | 34.2 MiB (×10) |
-| Start to first frame | **0.11 s** | 1.24 s | 1.50 s |
-| Key press to redraw (median / max) | **0.5 / 1.2 ms** | 56 / 76 ms | 48 / 77 ms |
+| CPU (% of one core) | **0.07 %** | 8.1 % (×109) | 8.3 % (×111) |
+| Memory (RSS) | **3.5 MiB** | 16.4 MiB (×5) | 34.5 MiB (×10) |
+| Start to first frame | **0.11 s** | 1.09 s | 1.26 s |
+| Key press to redraw (median / max) | **0.6 / 1.4 ms** | 40 / 50 ms | 36 / 55 ms |
 | Helper processes started | **0/s** | 24/s | 22/s |
-| Terminal output | **0.6 KiB/s** | 3.6 KiB/s | 4.1 KiB/s |
+| Terminal output | **0.7 KiB/s** | 4.1 KiB/s | 4.1 KiB/s |
 
 **~1070 processes:**
 
 | | rbtop | bashtop bash | bashtop psutil |
 |---|---|---|---|
-| CPU (% of one core) | **0.33 %** | 8.1 % (×25) | 15.7 % (×48) |
-| Memory (RSS) | **3.6 MiB** | 17.5 MiB | 37.0 MiB |
-| Start to first frame | **0.27 s** | 1.17 s | 1.86 s |
-| Key press to redraw (median / max) | **0.6 / 3.4 ms** | 38 / 135 ms | 38 / 274 ms |
+| CPU (% of one core) | **0.41 %** | 10.4 % (×25) | 17.9 % (×44) |
+| Memory (RSS) | **3.7 MiB** | 17.9 MiB | 37.0 MiB |
+| Start to first frame | **0.15 s** | 1.20 s | 1.78 s |
+| Key press to redraw (median / max) | **0.6 / 2.0 ms** | 42 / 160 ms | 46 / 273 ms |
 
 What was measured:
 
 - **CPU:** user plus system time of the whole process tree, including the short-lived
   helper processes bashtop starts (`ps`, `awk`, `grep` etc.).
 - **Memory:** mean RSS of the process tree over the measurement window.
-- **Helper processes:** new processes per second according to `/proc/stat`. The idle
-  system was at 0.08/s, so rbtop's measured 0.06/s is noise.
+- **Helper processes:** new processes per second according to `/proc/stat`. rbtop starts
+  none; the 0.03–0.09/s measured with it come from the VM itself.
 - **Key press to redraw:** time from pressing Down to the first byte of the redraw,
   median and maximum of 15 key presses.
 - **Start time:** from launch to the first complete frame. rbtop's number includes a
@@ -116,13 +117,13 @@ tick. rbtop's cost grows with every process, because the kernel has to generate 
 processes, because it walks all of them in Python.
 
 The measurement can be repeated with [`bench/bench.py`](bench/bench.py); the raw data is
-in [`bench/results-2026-11-28.jsonl`](bench/results-2026-11-28.jsonl).
+in [`bench/results-2026-11-29.jsonl`](bench/results-2026-11-29.jsonl).
 
 ```sh
 python3 bench/bench.py rbtop 60 -- ./target/release/rbtop
 python3 bench/bench.py bashtop 60 -- bash /path/to/bashtop
 python3 bench/spawn_load.py 1000    # 1000 load processes (sleep 3600)
-python3 bench/plot.py bench/results-2026-11-28.jsonl   # regenerate the chart
+python3 bench/plot.py bench/results-2026-11-29.jsonl   # regenerate the chart
 ```
 
 Why it is fast:

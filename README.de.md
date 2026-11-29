@@ -69,10 +69,11 @@ shasum -a 256 -c rbtop-v0.3.4-x86_64-unknown-linux-musl.tar.gz.sha256
 
 ## Speed
 
-Benchmark vom 28.11.2026: rbtop 0.3.1 gegen bashtop 0.9.25, beide bashtop-Modi
+Benchmark vom 29.11.2026: rbtop 0.4.1 gegen bashtop 0.9.25, beide bashtop-Modi
 (psutil = Standard, wenn psutil installiert ist; reines Bash). Gleiche Bedingungen
 für alle: Linux-VM mit 2 vCPUs (x86_64), Terminal 160×45, Takt 2500 ms, je zwei
-Läufe à 60 s nach 6 s Einschwingzeit.
+Läufe à 60 s nach 6 s Einschwingzeit. rbtop läuft mit seinen Standardeinstellungen,
+hier also mit einem im Hintergrund abgefragten Netzlaufwerk (ein rclone-Mount der VM).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/bench-de-dark.svg">
@@ -83,29 +84,29 @@ Läufe à 60 s nach 6 s Einschwingzeit.
 
 | | rbtop | bashtop Bash | bashtop psutil |
 |---|---|---|---|
-| CPU (% eines Kerns) | **0,07 %** | 7,8 % (×117) | 9,4 % (×140) |
-| Speicher (RSS) | **3,5 MiB** | 16,8 MiB (×5) | 34,2 MiB (×10) |
-| Start bis erstes Bild | **0,11 s** | 1,24 s | 1,50 s |
-| Reaktion auf Taste (Median / max) | **0,5 / 1,2 ms** | 56 / 76 ms | 48 / 77 ms |
+| CPU (% eines Kerns) | **0,07 %** | 8,1 % (×109) | 8,3 % (×111) |
+| Speicher (RSS) | **3,5 MiB** | 16,4 MiB (×5) | 34,5 MiB (×10) |
+| Start bis erstes Bild | **0,11 s** | 1,09 s | 1,26 s |
+| Reaktion auf Taste (Median / max) | **0,6 / 1,4 ms** | 40 / 50 ms | 36 / 55 ms |
 | Gestartete Hilfsprozesse | **0/s** | 24/s | 22/s |
-| Terminal-Ausgabe | **0,6 KiB/s** | 3,6 KiB/s | 4,1 KiB/s |
+| Terminal-Ausgabe | **0,7 KiB/s** | 4,1 KiB/s | 4,1 KiB/s |
 
 **~1070 Prozesse:**
 
 | | rbtop | bashtop Bash | bashtop psutil |
 |---|---|---|---|
-| CPU (% eines Kerns) | **0,33 %** | 8,1 % (×25) | 15,7 % (×48) |
-| Speicher (RSS) | **3,6 MiB** | 17,5 MiB | 37,0 MiB |
-| Start bis erstes Bild | **0,27 s** | 1,17 s | 1,86 s |
-| Reaktion auf Taste (Median / max) | **0,6 / 3,4 ms** | 38 / 135 ms | 38 / 274 ms |
+| CPU (% eines Kerns) | **0,41 %** | 10,4 % (×25) | 17,9 % (×44) |
+| Speicher (RSS) | **3,7 MiB** | 17,9 MiB | 37,0 MiB |
+| Start bis erstes Bild | **0,15 s** | 1,20 s | 1,78 s |
+| Reaktion auf Taste (Median / max) | **0,6 / 2,0 ms** | 42 / 160 ms | 46 / 273 ms |
 
 Gemessen wurde:
 
 - **CPU:** User- plus System-Zeit des ganzen Prozessbaums, einschließlich der
   kurzlebigen Hilfsprozesse, die bashtop startet (`ps`, `awk`, `grep` usw.).
 - **Speicher:** mittlerer RSS-Wert des Prozessbaums über die Messdauer.
-- **Hilfsprozesse:** neue Prozesse pro Sekunde laut `/proc/stat`. Der Leerlauf des
-  Systems lag bei 0,08/s, rbtops gemessene 0,06/s sind also Rauschen.
+- **Hilfsprozesse:** neue Prozesse pro Sekunde laut `/proc/stat`. rbtop startet keine;
+  die dabei gemessenen 0,03–0,09/s stammen von der VM selbst.
 - **Reaktion auf Taste:** Zeit vom Druck auf Pfeil runter bis zum ersten neu
   gezeichneten Byte, Median und Maximum aus 15 Tastendrücken.
 - **Startzeit:** vom Programmstart bis zum ersten vollständigen Bild. Bei rbtop sind
@@ -117,13 +118,13 @@ Unter Last holt bashtops Bash-Modus auf, weil er pro Tick einmal das in C geschr
 Prozessen am langsamsten, weil er alle Prozesse in Python durchläuft.
 
 Die Messung lässt sich mit [`bench/bench.py`](bench/bench.py) wiederholen; die
-Rohdaten liegen in [`bench/results-2026-11-28.jsonl`](bench/results-2026-11-28.jsonl).
+Rohdaten liegen in [`bench/results-2026-11-29.jsonl`](bench/results-2026-11-29.jsonl).
 
 ```sh
 python3 bench/bench.py rbtop 60 -- ./target/release/rbtop
 python3 bench/bench.py bashtop 60 -- bash /pfad/zu/bashtop
 python3 bench/spawn_load.py 1000    # 1000 Last-Prozesse (sleep 3600)
-python3 bench/plot.py bench/results-2026-11-28.jsonl   # Grafik neu erzeugen
+python3 bench/plot.py bench/results-2026-11-29.jsonl   # Grafik neu erzeugen
 ```
 
 Warum es so schnell ist:
