@@ -50,6 +50,17 @@ struct Slot {
     stop: AtomicBool,
     /// the worker thread is still running (possibly stuck in the kernel)
     alive: AtomicBool,
+    /// to wake the worker from its sleep when it should stop
+    thread: std::sync::OnceLock<std::thread::Thread>,
+}
+
+impl Slot {
+    fn stop(&self) {
+        self.stop.store(true, Ordering::Relaxed);
+        if let Some(t) = self.thread.get() {
+            t.unpark();
+        }
+    }
 }
 
 /// Network mount info shown in the disks box.
@@ -114,7 +125,7 @@ impl NetWatch {
         let want: Vec<&str> = mounts.into_iter().collect();
         for (path, slot) in &self.slots {
             if !want.contains(&path.as_str()) {
-                slot.stop.store(true, Ordering::Relaxed);
+                slot.stop();
             }
         }
         // forget stopped workers that have ended
@@ -133,7 +144,7 @@ impl NetWatch {
     }
 
     fn spawn(&self, path: &str) -> Option<Arc<Slot>> {
-        let slot = Arc::new(Slot { state: Mutex::new(State::default()), stop: AtomicBool::new(false), alive: AtomicBool::new(true) });
+        let slot = Arc::new(Slot { state: Mutex::new(State::default()), stop: AtomicBool::new(false), alive: AtomicBool::new(true), thread: std::sync::OnceLock::new() });
         let (s, interval, stat, p) = (Arc::clone(&slot), Arc::clone(&self.interval), self.stat, path.to_string());
         let spawned = std::thread::Builder::new().name("rbtop-netfs".into()).stack_size(64 * 1024).spawn(move || {
             while !s.stop.load(Ordering::Relaxed) {
@@ -147,15 +158,22 @@ impl NetWatch {
                         st.last = r;
                     }
                 }
-                // sleep in small steps so a stop is noticed quickly
+                // one sleep for the whole interval (stop() unparks it): waking up
+                // every 100 ms to check the flag doubled rbtop's idle CPU
                 let until = Instant::now() + Duration::from_millis(interval.load(Ordering::Relaxed).max(500));
-                while Instant::now() < until && !s.stop.load(Ordering::Relaxed) {
-                    std::thread::sleep(Duration::from_millis(100));
+                while !s.stop.load(Ordering::Relaxed) {
+                    let now = Instant::now();
+                    if now >= until {
+                        break;
+                    }
+                    std::thread::park_timeout(until - now);
                 }
             }
             s.alive.store(false, Ordering::Relaxed);
         });
-        spawned.ok().map(|_| slot)
+        let handle = spawned.ok()?;
+        let _ = slot.thread.set(handle.thread().clone());
+        Some(slot)
     }
 
     pub fn get(&self, path: &str) -> Reading {
@@ -175,7 +193,7 @@ impl NetWatch {
 impl Drop for NetWatch {
     fn drop(&mut self) {
         for s in self.slots.values() {
-            s.stop.store(true, Ordering::Relaxed);
+            s.stop();
         }
     }
 }

@@ -3,6 +3,17 @@
 All notable changes to rbtop. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.4.1] - 2026-11-29
+
+### Fixed
+- The background thread of a network mount woke up every 100 ms between two
+  reads to check whether it should stop. That doubled rbtop's idle CPU (0.12 %
+  instead of 0.07 % of one core with one network mount); it now sleeps for the
+  whole interval and is woken only to stop.
+
+### Changed
+- Benchmark repeated with 0.4.1 (README, charts, `bench/results-2026-11-29.jsonl`).
+
 ## [0.4.0] - 2026-11-29
 
 Network mounts in the disks box.
@@ -177,6 +188,7 @@ Security and robustness fixes from a full code audit.
   config and theme format, plus the feasible feature requests from the bashtop
   issue tracker (#17, #26/#221, #48, #63, #73, #97, #119, #185, #199).
 
+[0.4.1]: https://github.com/gbomacfly/rbtop/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/gbomacfly/rbtop/compare/v0.3.4...v0.4.0
 [0.3.4]: https://github.com/gbomacfly/rbtop/compare/v0.3.3...v0.3.4
 [0.3.3]: https://github.com/gbomacfly/rbtop/compare/v0.3.2...v0.3.3
