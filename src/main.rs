@@ -612,8 +612,9 @@ impl App {
                 }
             }
             // network mount: no answer yet / server stopped answering
+            // unknown also when the server reports no size at all (WebDAV often does)
             let (stale, unknown) = match &d.remote {
-                Some(rem) => (!rem.responding, !rem.known),
+                Some(rem) => (!rem.responding, !rem.known || d.total == 0),
                 None => (false, false),
             };
             let size = if unknown { "-".to_string() } else { fmt_short(d.total as f64) };

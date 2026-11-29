@@ -180,15 +180,30 @@ impl Drop for NetWatch {
     }
 }
 
+#[cfg(not(target_os = "macos"))]
 fn statvfs_space(path: &str) -> Option<Space> {
     let c = std::ffi::CString::new(path).ok()?;
     let mut s: libc::statvfs = unsafe { std::mem::zeroed() };
     if unsafe { libc::statvfs(c.as_ptr(), &mut s) } != 0 {
         return None;
     }
-    #[allow(clippy::unnecessary_cast)] // field types differ between Linux and macOS
+    #[allow(clippy::unnecessary_cast)] // field types differ between targets
     let (fr, blocks, bfree, bavail) = (s.f_frsize as u64, s.f_blocks as u64, s.f_bfree as u64, s.f_bavail as u64);
     Some(Space { total: blocks * fr, used: blocks.saturating_sub(bfree) * fr, free: bavail * fr })
+}
+
+/// macOS: statfs, not statvfs. statvfs has 32-bit block counts there, so a
+/// share of a few TB wraps around (a 13T NAS showed 647G total, 0 used,
+/// 3.1T free). statfs has 64-bit counts, like getmntinfo for the local disks.
+#[cfg(target_os = "macos")]
+fn statvfs_space(path: &str) -> Option<Space> {
+    let c = std::ffi::CString::new(path).ok()?;
+    let mut s: libc::statfs = unsafe { std::mem::zeroed() };
+    if unsafe { libc::statfs(c.as_ptr(), &mut s) } != 0 {
+        return None;
+    }
+    let bs = s.f_bsize as u64;
+    Some(Space { total: s.f_blocks * bs, used: s.f_blocks.saturating_sub(s.f_bfree) * bs, free: s.f_bavail * bs })
 }
 
 /// Short server name for display, from the mount source:
@@ -197,6 +212,16 @@ fn statvfs_space(path: &str) -> Option<Space> {
 /// `gdrive:` (rclone remote) -> `gdrive`.
 pub fn server_name(source: &str) -> String {
     let s = source.trim();
+    // URL (WebDAV: https://host:8443/path): the host part
+    if let Some((_, rest)) = s.split_once("://") {
+        let authority = rest.split('/').next().unwrap_or(rest);
+        let host = authority.rsplit('@').next().unwrap_or(authority);
+        let host = match host.strip_prefix('[') {
+            Some(v6) => v6.split(']').next().unwrap_or(v6),
+            None => host.split(':').next().unwrap_or(host),
+        };
+        return short_host(host);
+    }
     let host = if let Some(r) = s.strip_prefix("//").or_else(|| s.strip_prefix("\\\\")) {
         // SMB: //[user[:pass]@]host/share
         let r = r.split(['/', '\\']).next().unwrap_or(r);
@@ -209,7 +234,11 @@ pub fn server_name(source: &str) -> String {
         let h = s.split(':').next().unwrap_or(s);
         h.rsplit('@').next().unwrap_or(h)
     };
-    // an IP address is shown in full, a host name without its domain
+    short_host(host)
+}
+
+/// An IP address in full, a host name without its domain.
+fn short_host(host: &str) -> String {
     if host.parse::<std::net::IpAddr>().is_ok() {
         return host.to_string();
     }
@@ -232,6 +261,9 @@ mod tests {
         assert_eq!(server_name("\\\\nas\\share"), "nas");
         assert_eq!(server_name("root@pve:/mnt/data"), "pve");
         assert_eq!(server_name("gdrive:"), "gdrive");
+        assert_eq!(server_name("https://192.168.178.84/remote.php/dav/files/sascha"), "192.168.178.84");
+        assert_eq!(server_name("https://user@cloud.example.org:8443/dav"), "cloud");
+        assert_eq!(server_name("http://[fd00::2]:8080/dav"), "fd00::2");
     }
 
     fn fixed(_: &str) -> Option<Space> {
