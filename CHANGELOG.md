@@ -9,6 +9,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - crates.io releases use Trusted Publishing (OIDC, short-lived token per run)
   instead of a stored API token.
 - Dependabot keeps the pinned GitHub Actions and the `libc` crate up to date.
+- CI: actions/checkout 7.0.1 and action-gh-release 3.0.4 (Node 24); checkout no
+  longer stores git credentials in the workspace (`persist-credentials: false`).
 
 ### Added
 - `SECURITY.md`: how to report security problems privately.
