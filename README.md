@@ -47,12 +47,15 @@ The first line looks up the latest version. The package installs `/usr/bin/rbtop
 themes to `/usr/share/rbtop/themes`; it has no dependencies, so it also works on older
 releases.
 
-**Cargo:**
+**Cargo** (builds from source, Rust ≥ 1.77):
 
 ```sh
-cargo binstall rbtop              # prebuilt binary, needs cargo-binstall
-cargo install --locked rbtop      # build from source, Rust ≥ 1.77
+cargo install --locked rbtop
 ```
+
+With [cargo-binstall](https://github.com/cargo-bins/cargo-binstall) installed,
+`cargo binstall rbtop` fetches the prebuilt binary from the releases page instead,
+without compiling.
 
 **Release archives** for every `v*` tag on the [releases page](https://github.com/gbomacfly/rbtop/releases):
 
