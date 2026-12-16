@@ -43,9 +43,10 @@ curl -fsSLO https://github.com/gbomacfly/rbtop/releases/download/v$v/rbtop_${v}-
 sudo apt install ./rbtop_${v}-1_${arch}.deb
 ```
 
-Die erste Zeile ermittelt die neueste Version. Das Paket installiert `/usr/bin/rbtop` und
-die Themes nach `/usr/share/rbtop/themes`; es hat keine Abhängigkeiten und läuft deshalb
-auch auf älteren Releases.
+Die erste Zeile ermittelt die neueste Version. Das Paket installiert `/usr/bin/rbtop`, die
+Themes nach `/usr/share/rbtop/themes`, die Man-Page (`man rbtop`) und einen Eintrag im
+Anwendungsmenü von Linux-Desktops, der rbtop in einem Terminal öffnet. Es hat keine
+Abhängigkeiten und läuft deshalb auch auf älteren Releases.
 
 **Cargo** (baut aus dem Quellcode, Rust ≥ 1.77):
 
@@ -197,7 +198,7 @@ alle seine Nachfahren (Wunsch aus #185, z. B. Blender-Renderjobs pausieren).
 | #199 | Akkustand | ✅ in der CPU-Box-Titelleiste mit Lade-/Entladesymbol |
 | – | Maussteuerung (in bpytop nachgereicht) | ✅ |
 | – | Netzlaufwerke | ✅ NFS, SMB/CIFS, sshfs, rclone, Ceph, … unter den lokalen Disks mit Server-Namen; NFS (und SMB) mit Lese-/Schreibraten. Abfrage im Hintergrund: ein Server, der nicht mehr antwortet, erscheint als **no response**, rbtop hängt nie (Option `show_net_disks`) |
-| #230 | Weitere Themes | ✅ lädt alle bashtop/bpytop/btop-`.theme`-Dateien unverändert, 9 Original-Themes liegen bei |
+| #230 | Weitere Themes | ✅ lädt alle bashtop/bpytop/btop-`.theme`-Dateien unverändert; dabei sind die 9 Original-Themes und 4 weitere von Arkagedon aus einem nie gemergten bashtop-Pull-Request (#213: `dark_green`, `dark_orange`, `dark_red`, `dark_yellow`) |
 | #93 | Box mit eigenem Kommando (tail -f …) | ❌ nicht umgesetzt |
 | #231 | Ausgabe auf freie VT umleiten | ❌ nicht nötig: `openvt -s -- rbtop` |
 | #235 | Windows | ❌ (Linux und macOS, siehe unten) |
@@ -211,7 +212,7 @@ Linux oder macOS, Rust ≥ 1.77:
 
 ```sh
 cargo build --release          # → target/release/rbtop
-sudo make install              # /usr/local/bin/rbtop + /usr/local/share/rbtop/themes
+sudo make install              # /usr/local/bin/rbtop, themes, man page (+ app menu entry on Linux)
 ```
 
 `make install PREFIX=…` funktioniert mit jedem Prefix; rbtop findet seine Themes dann in

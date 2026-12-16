@@ -1,6 +1,6 @@
 [package]
 name = "rbtop"
-version = "0.4.1"
+version = "0.4.2"
 edition = "2021"
 rust-version = "1.77"
 description = "bashtop rewritten in Rust: fast terminal resource monitor"
@@ -11,7 +11,7 @@ readme = "README.md"
 keywords = ["bashtop", "top", "monitor", "tui", "system"]
 categories = ["command-line-utilities"]
 # what goes into the crates.io package: sources, themes, docs (no charts/bench data)
-include = ["src/**/*", "themes/*.theme", "Cargo.toml", "Cargo.lock", "README.md", "README.de.md", "CHANGELOG.md", "LICENSE"]
+include = ["src/**/*", "themes/*.theme", "rbtop.1", "packaging/linux/rbtop.desktop", "Cargo.toml", "Cargo.lock", "README.md", "README.de.md", "CHANGELOG.md", "LICENSE"]
 
 # cargo binstall: use the release tarballs (rbtop-v<version>-<target>.tar.gz)
 [package.metadata.binstall]
@@ -33,6 +33,8 @@ names)."""
 assets = [
     ["target/release/rbtop", "usr/bin/", "755"],
     ["themes/*.theme", "usr/share/rbtop/themes/", "644"],
+    ["rbtop.1", "usr/share/man/man1/rbtop.1", "644"],
+    ["packaging/linux/rbtop.desktop", "usr/share/applications/rbtop.desktop", "644"],
     ["README.md", "usr/share/doc/rbtop/README.md", "644"],
     ["CHANGELOG.md", "usr/share/doc/rbtop/CHANGELOG.md", "644"],
 ]

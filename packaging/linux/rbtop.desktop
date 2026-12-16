@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=rbtop
+GenericName=System Monitor
+Comment=Resource monitor: CPU, memory, disks, network and processes
+Comment[de]=Systemmonitor: CPU, Speicher, Platten, Netzwerk und Prozesse
+Exec=rbtop
+Terminal=true
+Icon=utilities-system-monitor
+Categories=System;Monitor;ConsoleOnly;
+Keywords=system;process;task;monitor;top;bashtop;cpu;memory;

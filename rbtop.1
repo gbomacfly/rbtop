@@ -1,0 +1,157 @@
+.TH RBTOP 1 "2026-12-16" "rbtop 0.4.2" "User Commands"
+.SH NAME
+rbtop \- resource monitor for Linux and macOS, bashtop rewritten in Rust
+.SH SYNOPSIS
+.B rbtop
+.RB [ \-d | \-\-debug ]
+.RB [ \-v | \-\-version ]
+.RB [ \-h | \-\-help ]
+.SH DESCRIPTION
+.B rbtop
+shows CPU, memory, disks, network and processes in the terminal, with the
+layout, key bindings, configuration and themes of
+.BR bashtop .
+It is written in Rust, reads everything directly from the kernel
+(\fI/proc\fR and \fI/sys\fR on Linux, system calls and IOKit on macOS) and
+starts no helper processes, so it needs a small fraction of the CPU and memory
+of the original.
+.PP
+Beyond bashtop it shows temperatures, GPU load and memory, battery status,
+zram, the container a process runs in (Docker, Podman, Proxmox LXC and VMs)
+and network mounts (NFS, SMB, sshfs, rclone, ...). Network mounts are read in
+background threads: a server that stops answering is shown as
+.B no response
+and never blocks rbtop.
+.SH OPTIONS
+.TP
+.BR \-d ", " \-\-debug
+Show the time taken to collect and draw each update on the border of the cpu box.
+.TP
+.BR \-v ", " \-\-version
+Print the version and exit.
+.TP
+.BR \-h ", " \-\-help
+Print a short usage message and exit.
+.SH KEYS
+.TP
+.BR Esc ", " m
+Main menu.
+.TP
+.BR F2 ", " o
+Options.
+.TP
+.BR F1 ", " h
+Help.
+.TP
+.BR q ", " Ctrl\-C
+Quit.
+.TP
+.BR + ", " a " / " \- ", " s
+Update interval up / down by 100 ms.
+.TP
+.BR Up ", " Down ", " Tab
+Select a process.
+.TP
+.B Enter
+Detailed view of the selected process; again to close it.
+.TP
+.BR "Page Up" ", " "Page Down" ", " Home ", " End
+Scroll the process list.
+.TP
+.BR Left ", " Right
+Previous / next sort column.
+.TP
+.BR b " / " n
+Previous / next network device.
+.TP
+.B e
+Toggle tree view.
+.TP
+.B r
+Reverse the sort order.
+.TP
+.B f
+Enter a process filter (Enter keeps it, Esc discards it).
+.TP
+.B c
+Clear the filter.
+.TP
+.BR t ", " k ", " i
+Send SIGTERM, SIGKILL or SIGINT to the selected process. The dialog also
+offers
+.B +Tree
+to signal all descendants as well. pid 0 and 1 are never signalled.
+.TP
+.B p
+Pause or resume the selected process (SIGSTOP / SIGCONT).
+.TP
+.B z
+Reset the download and upload totals.
+.TP
+.B Ctrl\-Z
+Suspend rbtop; \fBfg\fR brings it back.
+.PP
+Upper case letters work as well. With the mouse, the process list scrolls and
+selects, a click on a column header sorts by it (again: reverse), and all
+buttons in the box borders (such as \fBfilter\fR, \fBtree\fR or \fBmenu\fR) are
+clickable.
+.SH CONFIGURATION
+Settings are changed in the options menu and saved to the configuration file
+on exit. The file uses the bashtop format (\fIkey\fR=\fB"\fIvalue\fB"\fR);
+unknown keys are ignored, so an existing
+.I bashtop.cfg
+works as well.
+.PP
+Options beyond bashtop:
+.BR mem_graphs ,
+.BR show_swap ,
+.BR show_battery ,
+.BR show_gpu ,
+.BR show_containers ,
+.BR show_net_disks ,
+.BR net_device ,
+.BR mouse .
+Each option is described in the options menu.
+.SH FILES
+.TP
+.I $XDG_CONFIG_HOME/rbtop/rbtop.cfg
+Configuration (default \fI~/.config/rbtop/rbtop.cfg\fR). If it does not exist,
+\fI~/.config/bashtop/bashtop.cfg\fR is read instead.
+.TP
+.I ~/.config/rbtop/themes/
+.TQ
+.I ~/.config/{bashtop,bpytop,btop}/themes/
+.TQ
+.I /usr/share/rbtop/themes/
+.TQ
+.I /usr/local/share/rbtop/themes/
+.TQ
+.I <prefix>/share/rbtop/themes/
+Color themes (\fI*.theme\fR, bashtop, bpytop and btop format). The last path is
+relative to the directory of the binary, as installed by Homebrew,
+\fBmake install\fR and the Debian package. The themes of bashtop, bpytop and
+btop are found in their usual places too.
+.SH ENVIRONMENT
+.TP
+.B XDG_CONFIG_HOME
+Base directory of the configuration (default \fI~/.config\fR).
+.TP
+.B TERM
+rbtop needs a terminal with true color (24-bit) and UTF-8; most current
+terminal emulators have both.
+.SH NOTES
+Sending signals to processes of other users needs root. Some values need
+root as well: temperatures on some systems, the I/O of other users' processes
+and the names of Proxmox guests.
+.SH SEE ALSO
+.BR top (1),
+.BR htop (1),
+.BR btop (1),
+.BR kill (1),
+.BR proc (5)
+.PP
+https://github.com/gbomacfly/rbtop
+.SH AUTHOR
+Written for gbomacfly with Claude (fully vibe-coded), after
+.B bashtop
+by Aristocratos. Licensed under the Apache License 2.0.

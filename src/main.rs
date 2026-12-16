@@ -946,8 +946,11 @@ impl App {
                 return;
             }
             let sorted = is_sorted(key);
+            // narrow column: short title instead of a cut-off one
+            let txt = if txt == "Arguments:" && (w as usize) < txt.len() + 1 { "Args:" } else { txt };
             let label = if sorted { format!("{}{}", txt.trim_end_matches(':'), arrow) } else { txt.to_string() };
-            let t = if right { rpad(&label, w as usize - 1) + " " } else { pad(&label, w as usize) };
+            // always one blank before the next column ("ArgumentsThreads:" at 120 columns)
+            let t = if right { rpad(&label, w as usize - 1) + " " } else { pad(&label, (w as usize).saturating_sub(1)) + " " };
             s.text(cx, hy, &t, if sorted { accent } else { title }, true);
             hbtn.push((cx, w, col));
             cx += w;

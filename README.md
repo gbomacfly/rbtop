@@ -43,9 +43,10 @@ curl -fsSLO https://github.com/gbomacfly/rbtop/releases/download/v$v/rbtop_${v}-
 sudo apt install ./rbtop_${v}-1_${arch}.deb
 ```
 
-The first line looks up the latest version. The package installs `/usr/bin/rbtop` and the
-themes to `/usr/share/rbtop/themes`; it has no dependencies, so it also works on older
-releases.
+The first line looks up the latest version. The package installs `/usr/bin/rbtop`, the
+themes to `/usr/share/rbtop/themes`, the man page (`man rbtop`) and an entry in the app
+menu of Linux desktops that opens rbtop in a terminal. It has no dependencies, so it also
+works on older releases.
 
 **Cargo** (builds from source, Rust ≥ 1.77):
 
@@ -196,7 +197,7 @@ all of its descendants (requested in #185, e.g. to pause Blender render jobs).
 | #199 | Battery level | ✅ in the CPU box title bar with charge/discharge symbol |
 | – | Mouse support (added later in bpytop) | ✅ |
 | – | Network mounts | ✅ NFS, SMB/CIFS, sshfs, rclone, Ceph, … below the local disks with the server name; NFS (and SMB) with read/write rates. Read in the background: a server that stops answering shows as **no response**, rbtop never hangs (option `show_net_disks`) |
-| #230 | More themes | ✅ loads all bashtop/bpytop/btop `.theme` files unchanged, the 9 original themes are bundled |
+| #230 | More themes | ✅ loads all bashtop/bpytop/btop `.theme` files unchanged; bundled are the 9 original themes and 4 more by Arkagedon from a never merged bashtop pull request (#213: `dark_green`, `dark_orange`, `dark_red`, `dark_yellow`) |
 | #93 | Box with a custom command (tail -f …) | ❌ not implemented |
 | #231 | Output to a spare VT | ❌ not needed: `openvt -s -- rbtop` |
 | #235 | Windows | ❌ (Linux and macOS, see below) |
@@ -210,7 +211,7 @@ Linux or macOS, Rust ≥ 1.77:
 
 ```sh
 cargo build --release          # → target/release/rbtop
-sudo make install              # /usr/local/bin/rbtop + /usr/local/share/rbtop/themes
+sudo make install              # /usr/local/bin/rbtop, themes, man page (+ app menu entry on Linux)
 ```
 
 `make install PREFIX=…` works with any prefix; rbtop finds its themes in

@@ -3,6 +3,24 @@
 All notable changes to rbtop. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.4.2] - 2026-12-16
+
+Ideas from the bashtop forks: a look through all 556 forks and the unmerged pull
+requests of bashtop for what others added.
+
+### Added
+- Man page: `man rbtop` (keys, options, files), installed by the `.deb`, Homebrew and
+  `make install`, and included in the release archives.
+- App menu entry (`rbtop.desktop`) on Linux desktops, opens rbtop in a terminal;
+  installed by the `.deb` and `make install`.
+- 4 more themes by Arkagedon from a never merged bashtop pull request (#213):
+  `dark_green`, `dark_orange`, `dark_red`, `dark_yellow`.
+
+### Fixed
+- Process list: a narrow Arguments column ran into the next title
+  ("ArgumentsThreads:" at 120 columns). Column titles now always keep one blank,
+  and the Arguments column is titled "Args:" when "Arguments:" does not fit.
+
 ## [0.4.1] - 2026-11-29
 
 ### Fixed
@@ -188,6 +206,7 @@ Security and robustness fixes from a full code audit.
   config and theme format, plus the feasible feature requests from the bashtop
   issue tracker (#17, #26/#221, #48, #63, #73, #97, #119, #185, #199).
 
+[0.4.2]: https://github.com/gbomacfly/rbtop/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/gbomacfly/rbtop/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/gbomacfly/rbtop/compare/v0.3.4...v0.4.0
 [0.3.4]: https://github.com/gbomacfly/rbtop/compare/v0.3.3...v0.3.4
