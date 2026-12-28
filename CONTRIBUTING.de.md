@@ -1,0 +1,57 @@
+# Zu rbtop beitragen
+
+[English](CONTRIBUTING.md) · **Deutsch**
+
+Fehlerberichte, Ideen und Pull Requests sind willkommen, auf Deutsch oder Englisch. Es
+gilt der [Verhaltenskodex](CODE_OF_CONDUCT.de.md). Sicherheitslücken bitte vertraulich
+melden, siehe [SECURITY.de.md](SECURITY.de.md).
+
+rbtop ist komplett vibe-gecoded: Den Code hat eine KI geschrieben. Reviews von Menschen,
+die sich mit Rust oder den Interna von Linux und macOS auskennen, helfen deshalb besonders.
+Beiträge mit KI-Hilfe sind ebenfalls in Ordnung, solange du sie getestet hast und es
+dazusagst.
+
+## Fehler melden
+
+Bitte ein [Issue](https://github.com/gbomacfly/rbtop/issues) öffnen, mit:
+
+- der Ausgabe von `rbtop --version` und dem Installationsweg
+- Betriebssystem, Hardware, Terminal und dessen Größe
+- was du erwartet hast und was passiert ist; bei Anzeigefehlern hilft ein Screenshot
+
+Rückmeldungen von noch nicht getesteter Hardware sind auch dann wertvoll, wenn alles
+funktioniert. Das README führt sie unter „Getestet / nicht getestet“ auf.
+
+## Pull Requests
+
+Bei größeren Änderungen bitte zuerst ein Issue öffnen. Danach:
+
+```sh
+cargo test --release
+cargo clippy --release -- -D warnings
+```
+
+Die CI führt beides unter Linux und macOS aus. Außerdem gilt:
+
+- **Speed ist der Zweck.** Änderungen am Sammeln oder Zeichnen dürfen die CPU-Last nicht
+  erhöhen. `rbtop -d` zeigt die Zeiten, `bench/bench.py` misst das ganze Programm.
+- **Die Tasten bleiben wie in bashtop.** Neue Funktionen bekommen noch freie Tasten.
+- **Keine neuen Abhängigkeiten** ohne guten Grund; bisher ist `libc` die einzige.
+- **Plattformen:** Linux und macOS. Schreib dazu, was auf echter Hardware gelaufen ist und
+  was nur kompiliert wurde.
+- **Doku:** `README.md` und `README.de.md` inhaltlich gleich halten, neue Optionen und
+  Tasten in `rbtop.1` eintragen und die Änderung unter „Unreleased“ in `CHANGELOG.md`
+  beschreiben (auf Englisch).
+
+Beiträge stehen wie das Projekt unter [Apache-2.0](LICENSE).
+
+## Doku-Seite
+
+Die [Seite](https://gbomacfly.github.io/rbtop/de/) entsteht aus den Markdown-Dateien und
+der Man-Page. So siehst du sie lokal an (braucht `mandoc`):
+
+```sh
+pip install -r docs/site/requirements.txt
+python3 docs/site/build.py _site
+python3 -m http.server -d _site
+```

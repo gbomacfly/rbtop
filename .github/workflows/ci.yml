@@ -129,6 +129,36 @@ jobs:
             rbtop-*.tar.gz.sha256
           body_path: notes.md
 
+  # Container image: ghcr.io/gbomacfly/rbtop (amd64 and arm64). Packs the static
+  # binaries of the release, nothing is compiled or emulated here.
+  docker:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: release-linux
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false   # no job needs git credentials
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: build and push
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          i=ghcr.io/gbomacfly/rbtop
+          docker buildx build --push --platform linux/amd64,linux/arm64 \
+            --build-arg "VERSION=$v" --tag "$i:$v" --tag "$i:latest" \
+            --label "org.opencontainers.image.source=https://github.com/gbomacfly/rbtop" \
+            --label "org.opencontainers.image.version=$v" \
+            --label "org.opencontainers.image.licenses=Apache-2.0" .
+          docker run --rm "$i:$v" --version | grep -Fx "rbtop $v"
+
   # Homebrew tap: writes Formula/rbtop.rb in gbomacfly/homebrew-tap.
   # Needs the repository secret TAP_TOKEN (fine-grained token, "Contents:
   # read and write" on gbomacfly/homebrew-tap only); skipped without it.

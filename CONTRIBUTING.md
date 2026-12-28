@@ -1,0 +1,56 @@
+# Contributing to rbtop
+
+**English** · [Deutsch](CONTRIBUTING.de.md)
+
+Bug reports, ideas and pull requests are welcome, in English or German. The
+[code of conduct](CODE_OF_CONDUCT.md) applies. Please report security problems
+privately, see [SECURITY.md](SECURITY.md).
+
+rbtop is fully vibe-coded: an AI wrote the code. Reviews by people who know Rust, Linux
+or macOS internals are therefore especially useful. AI-assisted contributions are fine
+too, as long as you have tested them and say so.
+
+## Reporting a bug
+
+Open an [issue](https://github.com/gbomacfly/rbtop/issues) with:
+
+- the output of `rbtop --version`, and how you installed it
+- operating system, hardware, terminal and its size
+- what you expected and what happened; a screenshot helps with display problems
+
+Reports from hardware that has not been tested yet are valuable even when everything
+works. The README lists it under "Tested / not tested".
+
+## Pull requests
+
+For anything larger, open an issue first. Then:
+
+```sh
+cargo test --release
+cargo clippy --release -- -D warnings
+```
+
+The CI runs both on Linux and macOS. In addition:
+
+- **Speed is the point.** Changes to collecting or drawing must not raise the CPU load.
+  `rbtop -d` shows the timings, `bench/bench.py` measures the whole program.
+- **Keys stay as in bashtop.** New functions get keys that are still free.
+- **No new dependencies** without a good reason; so far `libc` is the only one.
+- **Platforms:** Linux and macOS. Say what you ran on real hardware and what only
+  compiled.
+- **Documentation:** keep `README.md` and `README.de.md` identical in content, add new
+  options and keys to `rbtop.1`, and describe the change under "Unreleased" in
+  `CHANGELOG.md` (English).
+
+Contributions are licensed under [Apache-2.0](LICENSE), like the project.
+
+## Documentation site
+
+The [site](https://gbomacfly.github.io/rbtop/) is generated from the Markdown files and
+the man page. To preview it (needs `mandoc`):
+
+```sh
+pip install -r docs/site/requirements.txt
+python3 docs/site/build.py _site
+python3 -m http.server -d _site
+```

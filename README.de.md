@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/gbomacfly/rbtop/actions/workflows/ci.yml/badge.svg)](https://github.com/gbomacfly/rbtop/actions/workflows/ci.yml)
 [![crates.io](https://img.shields.io/crates/v/rbtop.svg)](https://crates.io/crates/rbtop)
+[![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue.svg)](https://gbomacfly.github.io/rbtop/de/)
+[![Docker](https://img.shields.io/badge/ghcr.io-rbtop-blue.svg?logo=docker&logoColor=white)](https://github.com/gbomacfly/rbtop/pkgs/container/rbtop)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 [English](README.md) · **Deutsch**
@@ -18,7 +20,7 @@ des Originals.
 > Zeile für Zeile reviewt**. rbtop läuft meist als root und kann Signale an beliebige
 > Prozesse schicken (`t`/`k`/`i`/`p`), also mit entsprechender Vorsicht benutzen.
 > Benutzung auf eigene Gefahr, siehe [LICENSE](LICENSE). Bugs und Reviews sind als Issue
-> willkommen, Sicherheitslücken bitte vertraulich, siehe [SECURITY.md](SECURITY.md).
+> willkommen, Sicherheitslücken bitte vertraulich, siehe [SECURITY.de.md](SECURITY.de.md).
 
 ![rbtop](docs/screenshot.png)
 
@@ -57,6 +59,24 @@ cargo install --locked rbtop
 Wer [cargo-binstall](https://github.com/cargo-bins/cargo-binstall) installiert hat,
 bekommt mit `cargo binstall rbtop` stattdessen das fertige Binary von der
 Release-Seite, ohne Kompilieren.
+
+**Docker** (Linux-Hosts, amd64 und arm64, Images ab dem Release nach 0.4.2):
+
+```sh
+docker run --rm -it --pid=host --network=host \
+  -v /:/host:ro -v /etc/passwd:/etc/passwd:ro \
+  -v /var/lib/docker/containers:/var/lib/docker/containers:ro \
+  -v rbtop-config:/root/.config/rbtop \
+  ghcr.io/gbomacfly/rbtop
+```
+
+Praktisch, um einen Host anzusehen, ohne etwas zu installieren. `--pid=host` zeigt die
+Prozesse des Hosts statt nur rbtop selbst, `--network=host` seine Netzwerkgeräte. Die
+Mounts liefern der Reihe nach Disks, Benutzernamen, Docker-Container-Namen und behalten
+die Einstellungen; jeder davon darf fehlen. Das Wurzelverzeichnis des Hosts heißt in der
+Disk-Box `host`. Signale erreichen damit auch Host-Prozesse, auf Hosts mit AppArmor
+braucht das unter Umständen zusätzlich `--security-opt apparmor=unconfined`. Unter macOS
+zeigt Docker nur seine Linux-VM, nimm dort Homebrew.
 
 **Release-Archive** zu jedem Tag `v*` auf der [Release-Seite](https://github.com/gbomacfly/rbtop/releases):
 
@@ -299,6 +319,9 @@ Auf echten Systemen geprüft:
   WebDAV-Freigabe; der versteckte Netzwerk-Mount von Time Machine bleibt ausgeblendet.
   Hängende Server sind mit einem FUSE-Test-Dateisystem getestet, das absichtlich nicht
   mehr antwortet: „no response“, kein Hänger, Beenden funktioniert.
+- **Docker-Image:** amd64 unter Linux: Prozesse, Disks, Netz und Container-Namen des
+  Hosts, SIGTERM an einen Host-Prozess. Das arm64-Image ist nur gebaut, nicht gestartet;
+  AppArmor-Hosts sind nicht getestet.
 - **Pakete:** `brew install gbomacfly/tap/rbtop` auf dem Mac mini M4; das `.deb` für
   amd64 (unter Debian installiert und wieder entfernt) und arm64 (auf aarch64-Linux).
 
@@ -308,6 +331,12 @@ Intel-Macs und die Proxmox-Namensauflösung für CTs und VMs (der cgroup-Parser 
 Unit-Test abgedeckt; die Namen kommen aus `/etc/pve/{lxc,qemu-server}/*.conf` und
 brauchen root) sowie NFS-Mounts an einem echten Server (der NFS-Raten-Parser ist nur
 mit Beispieldaten getestet). Abweichungen bitte als Issue melden.
+
+## Mitmachen
+
+Fehler melden, Ideen, Pull Requests: [CONTRIBUTING.de.md](CONTRIBUTING.de.md). Es gilt der
+[Verhaltenskodex](CODE_OF_CONDUCT.de.md). Was rbtop für Barrierefreiheit tut und was fehlt,
+steht in [ACCESSIBILITY.de.md](ACCESSIBILITY.de.md).
 
 ## Changelog
 

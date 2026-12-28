@@ -1,5 +1,7 @@
 # Security policy
 
+**English** · [Deutsch](SECURITY.de.md)
+
 rbtop often runs as root and can send signals to any process, so security
 reports are taken seriously.
 

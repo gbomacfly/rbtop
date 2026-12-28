@@ -3,6 +3,16 @@
 All notable changes to rbtop. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Container image `ghcr.io/gbomacfly/rbtop` for amd64 and arm64: the static release
+  binary and the themes, about 1.5 MB. Built by the release CI.
+- Documentation site on GitHub Pages in English and German, generated from the READMEs,
+  the man page and the other documents of the repository.
+- `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` and `ACCESSIBILITY.md`; these and
+  `SECURITY.md` are available in German too.
+
 ## [0.4.2] - 2026-12-16
 
 Ideas from the bashtop forks: a look through all 556 forks and the unmerged pull

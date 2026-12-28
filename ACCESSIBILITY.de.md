@@ -1,0 +1,36 @@
+# Barrierefreiheit
+
+[English](ACCESSIBILITY.md) · **Deutsch**
+
+rbtop ist ein bildschirmfüllendes Terminalprogramm. Hier steht, was geht und was nicht. Das
+ist eine Selbsteinschätzung anhand des Codes, ein Test mit assistiver Technik steht noch aus.
+
+## Was funktioniert
+
+- **Tastatur:** Jede Funktion hat eine Taste, die Maus ist optional und abschaltbar (Option
+  `mouse`). Keine Funktion verlangt gedrückt gehaltene Tasten oder hat ein Zeitlimit.
+- **Farbe ist nicht der einzige Informationsträger:** Auslastung, Temperaturen und Raten
+  stehen auch als Zahl da. Die ausgewählte Zeile ist farbig und zusätzlich fett.
+- **Kontrast und Farben:** 13 Themes sind dabei, darunter `greyscale` und die hellen Themes
+  `whiteout` und `flat-remix-light`. Jedes Theme für bashtop, bpytop oder btop
+  funktioniert, du kannst also eines mit dem nötigen Kontrast schreiben.
+- **Die Schriftgröße** bestimmt das Terminal. rbtop braucht mindestens 80×24 Zeichen, das
+  begrenzt die Vergrößerung auf kleinen Bildschirmen.
+- **Weniger Bewegung:** Mit größerem `update_ms` ändert sich die Anzeige seltener,
+  `draw_clock=""` entfernt die Uhr, die jede Sekunde umspringt.
+
+## Was nicht funktioniert
+
+- **Screenreader:** rbtop zeichnet Teile des Bildschirms an beliebigen Stellen neu und
+  besteht aus Rahmen, Balken und Braille-Graphen. Screenreader lesen das schlecht oder gar
+  nicht vor. Eine reine Textausgabe gibt es nicht. Nimm stattdessen `ps`, `top -b` (Linux)
+  oder `top -l 1` (macOS).
+- **Terminalfarben:** rbtop nutzt immer 24-Bit-Farben aus dem Theme. `NO_COLOR` und die
+  Farbpalette des Terminals werden ignoriert.
+- **Sprache:** Die Oberfläche gibt es nur auf Englisch.
+
+## Barrieren melden
+
+Bitte ein [Issue](https://github.com/gbomacfly/rbtop/issues) mit dem Label `accessibility`
+öffnen, oder die Barriere einfach beschreiben, wenn du keine Labels setzen kannst. Hilfreich
+sind Terminal, Betriebssystem und die verwendete assistive Technik.

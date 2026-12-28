@@ -1,4 +1,5 @@
-# Keeps the commit-pinned GitHub Actions and the libc crate up to date:
+# Keeps the commit-pinned GitHub Actions, the libc crate, the
+# Docker base image and the generator of the documentation site up to date:
 # Dependabot opens a pull request per update, the CI checks it.
 version: 2
 updates:
@@ -11,5 +12,13 @@ updates:
         patterns: ["*"]
   - package-ecosystem: cargo
     directory: /
+    schedule:
+      interval: monthly
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: monthly
+  - package-ecosystem: pip
+    directory: /docs/site
     schedule:
       interval: monthly
