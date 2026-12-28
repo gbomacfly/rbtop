@@ -1116,7 +1116,17 @@ impl Gpus {
     pub fn retune(&mut self, update_ms: u64) {
         if self.child.is_some() && nvidia_interval(update_ms) != self.nvidia_ms {
             self.shutdown();
-            *self = Gpus::new(true, update_ms);
+            let mut new = Gpus::new(true, update_ms);
+            // The graph goes on, with the last values until nvidia-smi answers.
+            new.hist = std::mem::take(&mut self.hist);
+            if let (Some(o), Some(n)) = (&self.nvidia, &new.nvidia) {
+                if let (Ok(o), Ok(mut n)) = (o.lock(), n.lock()) {
+                    if n.is_empty() {
+                        n.clone_from(&o);
+                    }
+                }
+            }
+            *self = new;
         }
     }
 

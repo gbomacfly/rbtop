@@ -217,7 +217,7 @@ alle seine Nachfahren (Wunsch aus #185, z. B. Blender-Renderjobs pausieren).
 | Issue | Wunsch | Status in rbtop |
 |---|---|---|
 | #17 | iotop-artige I/O-Werte | ✅ Lese-/Schreibraten pro Disk (`/proc/diskstats`, **ZFS-Datasets über kstat**), pro Prozess in der Detailansicht (`/proc/<pid>/io`) |
-| #26, #221 | GPU-Auslastung | ✅ AMD über sysfs (`gpu_busy_percent`, VRAM, Temperatur), NVIDIA über *ein* dauerlaufendes `nvidia-smi` |
+| #26, #221 | GPU-Auslastung | ✅ AMD über sysfs (`gpu_busy_percent`, VRAM, Temperatur), NVIDIA über *ein* dauerlaufendes `nvidia-smi`; Verlauf der Last in der unteren Hälfte des CPU-Graphen (`gpu_graph="false"` für den gespiegelten Graphen von bashtop) |
 | #48 | zenpower/k10temp-Temperaturen | ✅ hwmon: coretemp (pro Kern), k10temp (Tdie/Tctl), zenpower, cpu_thermal (ARM), acpitz/x86_pkg_temp als Fallback |
 | #63 | Netzwerk-Summen zurücksetzen | ✅ Taste `z` |
 | #73 | Graphen statt Balken für Speicher | ✅ Option `mem_graphs` |
@@ -318,7 +318,7 @@ Original-Optionen: `color_theme`, `update_ms`, `proc_sorting`, `proc_reversed`,
 `hires_graphs`.
 
 Neu: `mem_graphs`, `show_swap`, `show_battery`, `show_gpu`, `show_containers`,
-`show_net_disks`, `net_device`, `mouse`, `color_mode`.
+`show_net_disks`, `net_device`, `mouse`, `color_mode`, `gpu_graph`.
 
 ### Farben
 

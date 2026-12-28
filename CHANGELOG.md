@@ -6,6 +6,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- GPU load over time: with a GPU, the lower half of the cpu graph shows its load instead of
+  the mirrored cpu graph, several GPUs side by side. `gpu_graph="false"` brings the
+  mirrored graph back (#16).
 - `rbtop --once` prints all values once as plain text, one fact per line, for screen
   readers and logs; `rbtop --json` prints them as JSON for scripts. Both work without a
   terminal, `--procs N` limits the process list (#15).
@@ -14,6 +17,10 @@ versions follow [Semantic Versioning](https://semver.org/).
   and in GNU screen (#14).
 - `NO_COLOR` is respected: no colours, the selection in reverse video, the empty part of
   meters as dots (#14).
+
+### Fixed
+- NVIDIA: the GPU line no longer disappears for a moment after changing the update
+  interval.
 
 ## [0.5.0] - 2026-12-28
 

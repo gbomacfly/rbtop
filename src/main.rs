@@ -397,7 +397,23 @@ impl App {
         let hb = gh - ha;
         let hires = self.cfg.hires_graphs;
         graph_dq(s, gx, r.y + 1, gw, ha, &self.cpu.hist[0], &th.cpu, false, hires);
-        graph_dq(s, gx, r.y + 1 + ha, gw, hb, &self.cpu.hist[0], &th.cpu, true, hires);
+        // lower half: the GPUs side by side, or the mirrored cpu graph
+        let gpus = if self.cfg.show_gpu && self.cfg.gpu_graph { &self.gpu.hist[..] } else { &[] };
+        if gpus.is_empty() {
+            graph_dq(s, gx, r.y + 1 + ha, gw, hb, &self.cpu.hist[0], &th.cpu, true, hires);
+        } else {
+            let label_c = th.inactive_fg.max(0x505050);
+            let n = gpus.len() as i32;
+            for (i, h) in gpus.iter().enumerate() {
+                // one blank column between two GPUs, the last one ends below the cpu graph
+                let (a, b) = (gw * i as i32 / n, gw * (i as i32 + 1) / n);
+                let w = if i as i32 + 1 < n { b - a - 1 } else { b - a };
+                graph_dq(s, gx + a, r.y + 1 + ha, w, hb, h, &th.cpu, true, hires);
+                let label = if n > 1 { format!("GPU{i}") } else { "GPU".to_string() };
+                s.text_max(gx + a, r.y + gh, &label, w.max(0) as usize, label_c, false);
+            }
+            s.text_max(gx, r.y + 1, "CPU", gw.max(0) as usize, label_c, false);
+        }
 
         // inner box
         draw_box(s, c.x, c.y, c.w, c.h, th.div_line);
