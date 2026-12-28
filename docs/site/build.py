@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the documentation site from the Markdown files and the man page.
+"""Builds the documentation site from the Markdown files and the man pages.
 
 usage: build.py OUTPUT_DIR   (needs markdown-it-py and mandoc)
 
@@ -29,13 +29,14 @@ PAGES = {
     "SECURITY.md": ("security/", "en", "Security"),
     "CODE_OF_CONDUCT.md": ("code-of-conduct/", "en", "Code of conduct"),
     "README.de.md": ("de/", "de", "Übersicht"),
+    "rbtop.de.1": ("de/man/", "de", "Man-Page"),
     "CONTRIBUTING.de.md": ("de/contributing/", "de", "Mitmachen"),
     "ACCESSIBILITY.de.md": ("de/accessibility/", "de", "Barrierefreiheit"),
     "SECURITY.de.md": ("de/security/", "de", "Sicherheit"),
     "docs/CODE_OF_CONDUCT.de.md": ("de/code-of-conduct/", "de", "Verhaltenskodex"),
 }
 # only available in English, but listed in the German menu too
-ENGLISH_ONLY = {"rbtop.1": "Man-Page (englisch)", "CHANGELOG.md": "Changelog (englisch)"}
+ENGLISH_ONLY = {"CHANGELOG.md": "Changelog (englisch)"}
 LABELS = {
     "en": {"skip": "Skip to content", "toc": "On this page", "menu": "Pages", "foot": "Generated from the files in the"},
     "de": {"skip": "Zum Inhalt springen", "toc": "Auf dieser Seite", "menu": "Seiten", "foot": "Erzeugt aus den Dateien im"},
@@ -104,11 +105,11 @@ def main():
     shutil.rmtree(out, ignore_errors=True)
     used = set()
     for src, (page, lang, _) in PAGES.items():
-        title, toc, body = render_man(src) if src == "rbtop.1" else render_markdown(src, page, used)
+        title, toc, body = render_man(src) if src.endswith(".1") else render_markdown(src, page, used)
         lab = LABELS[lang]
         menu = [(s, p[2]) for s, p in PAGES.items() if p[1] == lang]
         if lang == "de":
-            menu[1:1] = ENGLISH_ONLY.items()
+            menu[2:2] = ENGLISH_ONLY.items()
         nav = "".join(
             f'<a href="{rel(PAGES[s][0], page)}"{" aria-current=page" if s == src else ""}{" hreflang=en" if lang == "de" and s in ENGLISH_ONLY else ""}>{n}</a>'
             for s, n in menu)

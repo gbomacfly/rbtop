@@ -25,6 +25,8 @@ ist eine Selbsteinschätzung anhand des Codes, ein Test mit assistiver Technik s
 - **Reiner Text:** `rbtop --once` gibt alle Werte einmal als Text aus, eine Angabe pro
   Zeile, ohne Rahmen, Tabellen und Graphen, und beendet sich. Das ist der Weg für
   Screenreader.
+- **Sprache:** Oberfläche und Textausgabe gibt es auf Deutsch und Englisch, je nach Locale
+  oder Option `language`.
 
 ## Was nicht funktioniert
 
@@ -32,7 +34,6 @@ ist eine Selbsteinschätzung anhand des Codes, ein Test mit assistiver Technik s
   Stellen neu und besteht aus Rahmen, Balken und Braille-Graphen. Screenreader lesen das
   schlecht oder gar nicht vor. Die Werte liefert `rbtop --once`. Prozesse beenden oder
   anhalten geht nur in der Oberfläche, nimm stattdessen `kill`.
-- **Sprache:** Die Oberfläche gibt es nur auf Englisch.
 
 ## Barrieren melden
 

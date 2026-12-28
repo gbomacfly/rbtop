@@ -39,9 +39,12 @@ Die CI führt beides unter Linux und macOS aus. Außerdem gilt:
 - **Keine neuen Abhängigkeiten** ohne guten Grund; bisher ist `libc` die einzige.
 - **Plattformen:** Linux und macOS. Schreib dazu, was auf echter Hardware gelaufen ist und
   was nur kompiliert wurde.
+- **Sprachen:** Die Oberfläche gibt es auf Englisch und Deutsch, neue Texte stehen als
+  `lang.t("English", "Deutsch")` im Code. JSON-Ausgabe und Tasten sind in jeder Sprache
+  gleich.
 - **Doku:** `README.md` und `README.de.md` inhaltlich gleich halten, neue Optionen und
-  Tasten in `rbtop.1` eintragen und die Änderung unter „Unreleased“ in `CHANGELOG.md`
-  beschreiben (auf Englisch).
+  Tasten in `rbtop.1` und `rbtop.de.1` eintragen und die Änderung unter „Unreleased“ in
+  `CHANGELOG.md` beschreiben (auf Englisch).
 
 Beiträge stehen wie das Projekt unter [Apache-2.0](LICENSE).
 

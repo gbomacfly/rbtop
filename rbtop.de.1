@@ -1,0 +1,227 @@
+.TH RBTOP 1 "2026-12-28" "rbtop 0.5.0" "Dienstprogramme für Benutzer"
+.SH BEZEICHNUNG
+rbtop \- Systemmonitor für Linux und macOS, bashtop in Rust neu geschrieben
+.SH ÜBERSICHT
+.B rbtop
+.RB [ \-d | \-\-debug ]
+.RB [ \-v | \-\-version ]
+.RB [ \-h | \-\-help ]
+.br
+.B rbtop
+.BR \-\-once | \-\-json
+.RB [ \-\-procs
+.IR N ]
+.SH BESCHREIBUNG
+.B rbtop
+zeigt CPU, Speicher, Laufwerke, Netzwerk und Prozesse im Terminal, mit dem
+Aufbau, den Tasten, der Konfiguration und den Themes von
+.BR bashtop .
+Es ist in Rust geschrieben, liest alles direkt vom Kernel (\fI/proc\fR und
+\fI/sys\fR unter Linux, Systemaufrufe und IOKit unter macOS) und startet keine
+Hilfsprozesse. Deshalb braucht es nur einen Bruchteil der CPU-Zeit und des
+Speichers des Originals.
+.PP
+Zusätzlich zu bashtop zeigt es Temperaturen, Last und Speicher der GPU, den
+Akkustand, zram, den Container eines Prozesses (Docker, Podman, LXC und VMs
+unter Proxmox) und Netzlaufwerke (NFS, SMB, sshfs, rclone, ...).
+Netzlaufwerke werden in Hintergrund-Threads gelesen: Ein Server, der nicht mehr
+antwortet, erscheint als
+.B keine Antwort
+und hält rbtop nie auf.
+.SH OPTIONEN
+.TP
+.BR \-d ", " \-\-debug
+Zeigt auf dem Rahmen des CPU-Kastens, wie lange das Sammeln und Zeichnen jeder
+Aktualisierung gedauert hat.
+.TP
+.B \-\-once
+Misst eine Sekunde lang, gibt die Werte als reinen Text aus und beendet sich.
+Eine Angabe pro Zeile, ohne Rahmen, Tabellen und Farben, für Screenreader und
+Protokolle. Braucht kein Terminal.
+.TP
+.B \-\-json
+Dieselbe Messung als eine Zeile JSON. Die Einheiten stehen in den Namen,
+unbekannte Werte sind null. Enthält die vollständigen Befehlszeilen aller
+Prozesse. Die Namen sind in jeder Sprache englisch.
+.TP
+.BI \-\-procs " N"
+Gibt höchstens \fIN\fR Prozesse aus (Vorgabe: 10 bei \fB\-\-once\fR, alle bei
+\fB\-\-json\fR).
+.TP
+.BR \-v ", " \-\-version
+Gibt die Version aus und beendet sich.
+.TP
+.BR \-h ", " \-\-help
+Gibt eine kurze Hilfe aus und beendet sich.
+.SH TASTEN
+Die Tasten sind in jeder Sprache dieselben.
+.TP
+.BR Esc ", " m
+Hauptmenü.
+.TP
+.BR F2 ", " o
+Optionen.
+.TP
+.BR F1 ", " h
+Hilfe.
+.TP
+.BR q ", " Strg\-C
+Beenden.
+.TP
+.BR + ", " a " / " \- ", " s
+Aktualisierungsintervall um 100 ms erhöhen / senken.
+.TP
+.BR Hoch ", " Runter ", " Tab
+Prozess auswählen.
+.TP
+.B Enter
+Details zum ausgewählten Prozess; noch einmal schließt sie.
+.TP
+.BR "Bild auf" ", " "Bild ab" ", " Pos1 ", " Ende
+In der Prozessliste blättern.
+.TP
+.BR Links ", " Rechts
+Vorherige / nächste Sortierspalte.
+.TP
+.BR b " / " n
+Vorheriges / nächstes Netzwerkgerät.
+.TP
+.B e
+Baumansicht an/aus.
+.TP
+.B r
+Sortierung umkehren.
+.TP
+.B f
+Filter für die Prozesse eingeben (Enter behält ihn, Esc verwirft ihn).
+.TP
+.B c
+Filter löschen.
+.TP
+.BR t ", " k ", " i
+Schickt dem ausgewählten Prozess SIGTERM, SIGKILL oder SIGINT. Der Dialog
+bietet mit
+.B +Baum
+an, das Signal auch allen Nachkommen zu schicken. PID 0 und 1 bekommen nie ein
+Signal.
+.TP
+.B p
+Ausgewählten Prozess anhalten oder fortsetzen (SIGSTOP / SIGCONT).
+.TP
+.B z
+Summen für Download und Upload zurücksetzen.
+.TP
+.B Strg\-Z
+rbtop in den Hintergrund schicken; \fBfg\fR holt es zurück.
+.PP
+Großbuchstaben funktionieren ebenso. Mit der Maus lässt sich in der
+Prozessliste scrollen und auswählen, ein Klick auf einen Spaltentitel sortiert
+danach (noch einmal: umgekehrt), und alle Knöpfe in den Rahmen (etwa
+\fBfilter\fR, \fBBaum\fR oder \fBmenü\fR) sind anklickbar.
+.SH KONFIGURATION
+Die Einstellungen werden im Optionsmenü geändert und beim Beenden in die
+Konfigurationsdatei geschrieben. Die Datei hat das Format von bashtop
+(\fIschlüssel\fR=\fB"\fIwert\fB"\fR); unbekannte Schlüssel werden ignoriert,
+eine vorhandene
+.I bashtop.cfg
+funktioniert also auch.
+.PP
+Optionen, die es in bashtop nicht gibt:
+.BR mem_graphs ,
+.BR show_swap ,
+.BR show_battery ,
+.BR show_gpu ,
+.BR show_containers ,
+.BR show_net_disks ,
+.BR net_device ,
+.BR mouse ,
+.BR color_mode ,
+.BR gpu_graph ,
+.BR language .
+Das Optionsmenü beschreibt jede Option.
+.PP
+.B color_mode
+ist
+.B auto
+(Vorgabe),
+.BR truecolor ,
+.B 256
+oder
+.BR none .
+Mit
+.B auto
+schickt rbtop 24-Bit-Farben, in GNU screen und im Terminal.app von macOS vor
+Version 26 nur 256 Farben, und keine, wenn
+.B NO_COLOR
+gesetzt ist. Sehen die Farben falsch aus, zum Beispiel über ssh, hilft der Wert
+.BR 256 .
+.PP
+.B language
+ist
+.B auto
+(Vorgabe),
+.B en
+oder
+.BR de .
+Mit
+.B auto
+ist die Oberfläche deutsch, wenn das System auf Deutsch eingestellt ist, sonst
+englisch. Die Option gilt auch für \fB\-\-once\fR.
+.SH DATEIEN
+.TP
+.I $XDG_CONFIG_HOME/rbtop/rbtop.cfg
+Konfiguration (Vorgabe \fI~/.config/rbtop/rbtop.cfg\fR). Fehlt sie, wird
+stattdessen \fI~/.config/bashtop/bashtop.cfg\fR gelesen.
+.TP
+.I ~/.config/rbtop/themes/
+.TQ
+.I ~/.config/{bashtop,bpytop,btop}/themes/
+.TQ
+.I /usr/share/rbtop/themes/
+.TQ
+.I /usr/local/share/rbtop/themes/
+.TQ
+.I <prefix>/share/rbtop/themes/
+Farbthemes (\fI*.theme\fR, im Format von bashtop, bpytop und btop). Der letzte
+Pfad ist relativ zum Verzeichnis des Programms, so wie Homebrew,
+\fBmake install\fR und das Debian-Paket es installieren. Die Themes von bashtop,
+bpytop und btop werden auch an ihren üblichen Orten gefunden.
+.SH UMGEBUNGSVARIABLEN
+.TP
+.B XDG_CONFIG_HOME
+Basisverzeichnis der Konfiguration (Vorgabe \fI~/.config\fR).
+.TP
+.BR LC_ALL ", " LC_MESSAGES ", " LANG
+Bestimmen in dieser Reihenfolge die Sprache, solange
+.B language
+auf
+.B auto
+steht.
+.TP
+.B NO_COLOR
+Ist die Variable gesetzt und nicht leer, werden keine Farben benutzt, außer
+.B color_mode
+hat einen festen Wert.
+.TP
+.BR COLORTERM ", " TERM_PROGRAM ", " TERM_PROGRAM_VERSION ", " STY ", " TMUX
+Damit erkennt
+.B color_mode=auto
+Terminals ohne 24-Bit-Farben.
+.PP
+rbtop braucht ein Terminal mit UTF-8.
+.SH ANMERKUNGEN
+Signale an Prozesse anderer Benutzer brauchen root-Rechte. Auch manche Werte
+gibt es nur als root: auf einigen Systemen die Temperaturen, die Ein- und
+Ausgabe fremder Prozesse und die Namen der Proxmox-Gäste.
+.SH SIEHE AUCH
+.BR top (1),
+.BR htop (1),
+.BR btop (1),
+.BR kill (1),
+.BR proc (5)
+.PP
+https://github.com/gbomacfly/rbtop
+.SH AUTOR
+Für gbomacfly mit Claude geschrieben (komplett vibe-coded), nach
+.B bashtop
+von Aristocratos. Lizenz: Apache License 2.0.

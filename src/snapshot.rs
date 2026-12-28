@@ -4,6 +4,7 @@
 use crate::collect::{Battery, Cpu, Disks, Gpus, Mem, Net};
 use crate::config::Config;
 use crate::draw::{fmt_bytes, fmt_duration, strftime};
+use crate::lang::Lang;
 use crate::procs::{state_name, Procs};
 use crate::term::plain;
 use std::fmt::Write as _;
@@ -39,7 +40,7 @@ pub fn run(format: Format, max_procs: Option<usize>) -> i32 {
     let mut s = Snapshot::take();
     s.gpu.shutdown();
     let out = match format {
-        Format::Text => s.text(max_procs.unwrap_or(10)),
+        Format::Text => s.text(Lang::from_config(&s.cfg), max_procs.unwrap_or(10)),
         Format::Json => s.json(max_procs.unwrap_or(usize::MAX)).to_text() + "\n",
     };
     let mut o = std::io::stdout();
@@ -100,48 +101,66 @@ impl Snapshot {
     }
 
     /// One fact per line, every value with its name: no tables, boxes or graphs.
-    fn text(&self, max_procs: usize) -> String {
+    fn text(&self, lang: Lang, max_procs: usize) -> String {
         let mut o = String::with_capacity(4096);
+        let t = |en, de| lang.t(en, de);
+        // decimal comma in German, so that it is read out correctly
+        let num = |s: String| if lang == Lang::De { s.replace('.', ",") } else { s };
+        let bytes = |v: f64| num(fmt_bytes(v));
+        let size = |v: u64| bytes(v as f64);
         let pct = |v: u64, total: u64| format!("{:.0}%", v as f64 * 100.0 / total.max(1) as f64);
-        let _ = writeln!(o, "rbtop {} on {}, {}", env!("CARGO_PKG_VERSION"), plain(&hostname()), strftime("%Y-%m-%d %H:%M:%S"));
-        let _ = writeln!(o, "Uptime: {}", fmt_duration(self.cpu.uptime));
+        let (of, used, free) = (t("of", "von"), t("used", "belegt"), t("free", "frei"));
+        let usage = t("Usage", "Auslastung");
+        let temperature = t("Temperature", "Temperatur");
+        let memory = t("Memory", "Speicher");
+
+        let _ = writeln!(o, "rbtop {} {} {}, {}", env!("CARGO_PKG_VERSION"), t("on", "auf"), plain(&hostname()), strftime(t("%Y-%m-%d %H:%M:%S", "%d.%m.%Y %H:%M:%S")));
+        let _ = writeln!(o, "{}: {}", t("Uptime", "Laufzeit"), fmt_duration(self.cpu.uptime));
 
         let c = &self.cpu;
-        let _ = writeln!(o, "\nCPU: {}, {} threads", plain(&c.model), c.threads);
-        let _ = writeln!(o, "Usage: {:.0}%", c.usage[0]);
-        let _ = writeln!(o, "Load average: {:.2}, {:.2}, {:.2}", c.load[0], c.load[1], c.load[2]);
+        let _ = writeln!(o, "\nCPU: {}, {} {}", plain(&c.model), c.threads, t("threads", "Threads"));
+        let _ = writeln!(o, "{usage}: {:.0}%", c.usage[0]);
+        let load = c.load.map(|l| num(format!("{l:.2}")));
+        let _ = writeln!(o, "{}: {}", t("Load average", "Durchschnittliche Last"), load.join(t(", ", "; ")));
         if let Some(f) = c.freq {
-            let _ = writeln!(o, "Frequency: {f:.1} GHz");
+            let _ = writeln!(o, "{}: {} GHz", t("Frequency", "Takt"), num(format!("{f:.1}")));
         }
-        if let Some(t) = c.temp {
-            let _ = writeln!(o, "Temperature: {t:.0}°C");
+        if let Some(v) = c.temp {
+            let _ = writeln!(o, "{temperature}: {v:.0}°C");
         }
         let each: Vec<String> = c.usage.iter().skip(1).enumerate().map(|(i, u)| format!("C{i} {u:.0}%")).collect();
-        let _ = writeln!(o, "Per thread: {}", each.join(", "));
+        let _ = writeln!(o, "{}: {}", t("Per thread", "Pro Thread"), each.join(", "));
         for (i, g) in self.gpu.stats.iter().enumerate() {
-            let _ = write!(o, "\nGPU {i}: {}\nUsage: {:.0}%\n", plain(&g.name), g.util);
+            let _ = write!(o, "\nGPU {i}: {}\n{usage}: {:.0}%\n", plain(&g.name), g.util);
             if g.mem_total > 0 {
-                let _ = writeln!(o, "Memory: {} of {}", fmt_bytes(g.mem_used as f64), fmt_bytes(g.mem_total as f64));
+                let _ = writeln!(o, "{memory}: {} {of} {}", size(g.mem_used), size(g.mem_total));
             }
-            if let Some(t) = g.temp {
-                let _ = writeln!(o, "Temperature: {t:.0}°C");
+            if let Some(v) = g.temp {
+                let _ = writeln!(o, "{temperature}: {v:.0}°C");
             }
         }
         if let Some(p) = self.battery() {
-            let _ = writeln!(o, "\nBattery: {p}%, {}", plain(&self.bat.status));
+            let status = match (lang, self.bat.status.as_str()) {
+                (Lang::De, "Charging") => "lädt",
+                (Lang::De, "Discharging") => "entlädt",
+                (Lang::De, "Full") => "voll",
+                (Lang::De, "Not charging") => "lädt nicht",
+                (_, s) => s,
+            };
+            let _ = writeln!(o, "\n{}: {p}%, {}", t("Battery", "Akku"), plain(status));
         }
 
         let m = &self.mem;
-        let _ = writeln!(o, "\nMemory: {}", fmt_bytes(m.total as f64));
-        for (k, v) in [("Used", m.used), ("Available", m.available), ("Cached", m.cached), ("Free", m.free)] {
-            let _ = writeln!(o, "{k}: {}, {}", fmt_bytes(v as f64), pct(v, m.total));
+        let _ = writeln!(o, "\n{memory}: {}", size(m.total));
+        for (k, v) in [(t("Used", "Belegt"), m.used), (t("Available", "Verfügbar"), m.available), (t("Cached", "Cache"), m.cached), (t("Free", "Frei"), m.free)] {
+            let _ = writeln!(o, "{k}: {}, {}", size(v), pct(v, m.total));
         }
         if self.cfg.show_swap && m.swap_total > 0 {
-            let _ = writeln!(o, "Swap: {} of {} used, {}", fmt_bytes(m.swap_used as f64), fmt_bytes(m.swap_total as f64), pct(m.swap_used, m.swap_total));
+            let _ = writeln!(o, "Swap: {} {of} {} {used}, {}", size(m.swap_used), size(m.swap_total), pct(m.swap_used, m.swap_total));
         }
         if self.cfg.show_swap {
             for z in &m.zram {
-                let _ = writeln!(o, "{}: {} of data in {} of memory", plain(&z.name), fmt_bytes(z.orig as f64), fmt_bytes(z.used as f64));
+                let _ = writeln!(o, "{}: {} {} {} {}", plain(&z.name), size(z.orig), t("of data in", "Daten in"), size(z.used), t("of memory", "Speicher"));
             }
         }
 
@@ -151,40 +170,43 @@ impl Snapshot {
         for d in &self.disks.list {
             let _ = write!(o, "{}", plain(&d.mount));
             if let Some(r) = &d.remote {
-                let _ = write!(o, " on server {}", plain(&r.server));
+                let _ = write!(o, " {} {}", t("on server", "auf Server"), plain(&r.server));
                 if !r.responding || !r.known {
-                    o.push_str(": no response\n");
+                    let _ = writeln!(o, ": {}", t("no response", "keine Antwort"));
                     continue;
                 }
             }
             if d.total == 0 {
-                o.push_str(": size unknown");
+                let _ = write!(o, ": {}", t("size unknown", "Größe unbekannt"));
             } else {
-                let _ = write!(o, ": {:.0}% used, {} of {}, {} free", d.used_pct, fmt_bytes(d.used as f64), fmt_bytes(d.total as f64), fmt_bytes(d.free as f64));
+                let _ = write!(o, ": {:.0}% {used}, {} {of} {}, {} {free}", d.used_pct, size(d.used), size(d.total), size(d.free));
             }
             if d.io {
-                let _ = write!(o, ", reading {}/s, writing {}/s", fmt_bytes(d.read_bps), fmt_bytes(d.write_bps));
+                let _ = write!(o, ", {} {}/s, {} {}/s", t("reading", "liest"), bytes(d.read_bps), t("writing", "schreibt"), bytes(d.write_bps));
             }
             o.push('\n');
         }
 
         let n = &self.net;
-        let _ = writeln!(o, "\nNetwork: {}", plain(n.current()));
-        let _ = writeln!(o, "Download: {}/s, total {}", fmt_bytes(n.rx_bps), fmt_bytes(n.rx_total as f64));
-        let _ = writeln!(o, "Upload: {}/s, total {}", fmt_bytes(n.tx_bps), fmt_bytes(n.tx_total as f64));
+        let total = t("total", "gesamt");
+        let _ = writeln!(o, "\n{}: {}", t("Network", "Netzwerk"), plain(n.current()));
+        let _ = writeln!(o, "Download: {}/s, {total} {}", bytes(n.rx_bps), size(n.rx_total));
+        let _ = writeln!(o, "Upload: {}/s, {total} {}", bytes(n.tx_bps), size(n.tx_total));
 
         let rows = &self.procs.rows;
-        let _ = write!(o, "\nProcesses: {}", rows.len());
+        let _ = write!(o, "\n{}: {}", t("Processes", "Prozesse"), rows.len());
         if max_procs < rows.len() && max_procs > 0 {
-            let by = if self.cfg.proc_sorting.starts_with("cpu") { "cpu" } else { &self.cfg.proc_sorting };
-            let _ = write!(o, ", the first {max_procs} by {by}{}", if self.cfg.proc_reversed { ", reversed" } else { "" });
+            let sorting = self.cfg.proc_sorting.as_str();
+            let by = if sorting.starts_with("cpu") { "cpu" } else { lang.sorting(sorting) };
+            let _ = write!(o, ", {} {max_procs} {} {by}{}", t("the first", "die ersten"), t("by", "nach"), if self.cfg.proc_reversed { t(", reversed", ", umgekehrt") } else { "" });
         }
         o.push('\n');
         let scale = if self.cfg.proc_per_core { self.cpu.threads as f32 } else { 1.0 };
         for p in rows.iter().take(max_procs).filter_map(|r| self.procs.map.get(&r.pid)) {
-            let _ = write!(o, "{}, pid {}, user {}, cpu {:.1}%, memory {:.1}%, {}", plain(&p.name), p.pid, plain(&self.procs.user(p.uid)), p.cpu * scale, p.mem_pct, fmt_bytes(p.rss as f64));
+            let (cpu, mem) = (num(format!("{:.1}", p.cpu * scale)), num(format!("{:.1}", p.mem_pct)));
+            let _ = write!(o, "{}, {} {}, {} {}, {} {cpu}%, {} {mem}%, {}", plain(&p.name), t("pid", "PID"), p.pid, t("user", "Benutzer"), plain(&self.procs.user(p.uid)), t("cpu", "CPU"), t("memory", "Speicher"), size(p.rss));
             if let Some(c) = &p.container {
-                let _ = write!(o, ", container {}", plain(c));
+                let _ = write!(o, ", {} {}", t("container", "Container"), plain(c));
             }
             o.push('\n');
         }
@@ -390,7 +412,9 @@ mod tests {
     #[test]
     fn snapshot_of_this_machine() {
         let s = Snapshot::take();
-        let t = s.text(3);
+        let t = s.text(Lang::En, 3);
+        let de = s.text(Lang::De, 3);
+        assert!(de.contains("\nSpeicher: ") && de.lines().count() == t.lines().count(), "{de}");
         assert!(!t.contains('\x1b') && t.contains("\nMemory: ") && t.contains("\nProcesses: "), "{t}");
         let after = t.split("\nProcesses: ").nth(1).unwrap();
         assert!((2..=4).contains(&after.lines().count()), "{after}");

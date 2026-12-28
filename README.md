@@ -316,7 +316,16 @@ Original options: `color_theme`, `update_ms`, `proc_sorting`, `proc_reversed`,
 prefix), `hires_graphs`.
 
 New: `mem_graphs`, `show_swap`, `show_battery`, `show_gpu`, `show_containers`,
-`show_net_disks`, `net_device`, `mouse`, `color_mode`, `gpu_graph`.
+`show_net_disks`, `net_device`, `mouse`, `color_mode`, `gpu_graph`,
+`language`.
+
+### Language
+
+The interface, `--help`, `--once` and the man page exist in English and German. With
+`language="auto"` (default) rbtop is German if the locale is (`LC_ALL`, `LC_MESSAGES`,
+`LANG`), otherwise English; `en` and `de` set it regardless of the locale. Keys, the
+configuration file and `--json` are the same in every language. In scripts that read the
+output of `--once`, set the language: `LC_ALL=C rbtop --once`.
 
 ### Colours
 

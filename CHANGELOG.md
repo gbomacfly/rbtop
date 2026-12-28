@@ -6,6 +6,11 @@ versions follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- German interface: rbtop, `--help` and `--once` are German if the locale is. The option
+  `language` (`auto`, `en`, `de`) sets the language. Keys, configuration file and `--json`
+  stay the same (#18).
+- German man page `rbtop.de.1`, installed by the `.deb`, Homebrew and `make install`, and
+  shown on the documentation site (#18).
 - GPU load over time: with a GPU, the lower half of the cpu graph shows its load instead of
   the mirrored cpu graph, several GPUs side by side. `gpu_graph="false"` brings the
   mirrored graph back (#16).

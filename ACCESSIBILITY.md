@@ -24,6 +24,8 @@ is a self-assessment from the code; there has been no test with assistive techno
 
 - **Plain text:** `rbtop --once` prints all values once as text, one fact per line, without
   boxes, tables or graphs, and exits. This is the way to use rbtop with a screen reader.
+- **Language:** the interface and the text output are in English or German, following the
+  locale or the option `language`.
 
 ## What does not work
 
@@ -31,7 +33,6 @@ is a self-assessment from the code; there has been no test with assistive techno
   positions, and draws boxes, bars and braille graphs. Screen readers read that poorly or
   not at all. Use `rbtop --once` for the values. Ending or pausing processes works in the
   interface only; use `kill` instead.
-- **Language:** the interface is English only.
 
 ## Reporting barriers
 

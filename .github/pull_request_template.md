@@ -9,5 +9,5 @@
 
 - [ ] `cargo test --release` and `cargo clippy --release -- -D warnings`
 - [ ] Collecting or drawing changed: CPU load compared with `rbtop -d` or `bench/bench.py`
-- [ ] New keys or options: in `README.md`, `README.de.md` and `rbtop.1`
+- [ ] New keys or options: in `README.md`, `README.de.md`, `rbtop.1` and `rbtop.de.1`
 - [ ] Visible change: entry under "Unreleased" in `CHANGELOG.md`

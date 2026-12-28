@@ -38,9 +38,12 @@ The CI runs both on Linux and macOS. In addition:
 - **No new dependencies** without a good reason; so far `libc` is the only one.
 - **Platforms:** Linux and macOS. Say what you ran on real hardware and what only
   compiled.
+- **Languages:** the interface is in English and German, new texts go in as
+  `lang.t("English", "Deutsch")`. JSON output and key bindings are the same in every
+  language.
 - **Documentation:** keep `README.md` and `README.de.md` identical in content, add new
-  options and keys to `rbtop.1`, and describe the change under "Unreleased" in
-  `CHANGELOG.md` (English).
+  options and keys to `rbtop.1` and `rbtop.de.1`, and describe the change under
+  "Unreleased" in `CHANGELOG.md` (English).
 
 Contributions are licensed under [Apache-2.0](LICENSE), like the project.
 

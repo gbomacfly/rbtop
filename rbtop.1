@@ -39,7 +39,8 @@ terminal.
 .TP
 .B \-\-json
 The same measurement as one line of JSON. Units are part of the names, unknown
-values are null. It contains the full command lines of all processes.
+values are null. It contains the full command lines of all processes. The names
+are English in every language.
 .TP
 .BI \-\-procs " N"
 List at most \fIN\fR processes (default: 10 with \fB\-\-once\fR, all with
@@ -130,7 +131,8 @@ Options beyond bashtop:
 .BR net_device ,
 .BR mouse ,
 .BR color_mode ,
-.BR gpu_graph .
+.BR gpu_graph ,
+.BR language .
 Each option is described in the options menu.
 .PP
 .B color_mode
@@ -148,6 +150,18 @@ Terminal.app before macOS 26, and none if
 .B NO_COLOR
 is set. If the colors look wrong, for example over ssh, set it to
 .BR 256 .
+.PP
+.B language
+is
+.B auto
+(default),
+.B en
+or
+.BR de .
+With
+.B auto
+the interface is German if the locale is, otherwise English. The option applies
+to \fB\-\-once\fR as well.
 .SH FILES
 .TP
 .I $XDG_CONFIG_HOME/rbtop/rbtop.cfg
@@ -171,6 +185,12 @@ btop are found in their usual places too.
 .TP
 .B XDG_CONFIG_HOME
 Base directory of the configuration (default \fI~/.config\fR).
+.TP
+.BR LC_ALL ", " LC_MESSAGES ", " LANG
+Choose the language, in this order, as long as
+.B language
+is
+.BR auto .
 .TP
 .B NO_COLOR
 If set and not empty, no colors are used, unless

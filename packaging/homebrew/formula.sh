@@ -65,6 +65,7 @@ class Rbtop < Formula
     pkgshare.install "themes"
     doc.install "README.md", "README.de.md", "CHANGELOG.md"
     man1.install "rbtop.1" if File.exist?("rbtop.1") # archives from 0.4.2 on
+    (man/"de/man1").install "rbtop.de.1" => "rbtop.1" if File.exist?("rbtop.de.1") # from 0.6.0 on
   end
 
   test do

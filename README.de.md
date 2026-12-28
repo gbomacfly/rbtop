@@ -318,7 +318,16 @@ Original-Optionen: `color_theme`, `update_ms`, `proc_sorting`, `proc_reversed`,
 `hires_graphs`.
 
 Neu: `mem_graphs`, `show_swap`, `show_battery`, `show_gpu`, `show_containers`,
-`show_net_disks`, `net_device`, `mouse`, `color_mode`, `gpu_graph`.
+`show_net_disks`, `net_device`, `mouse`, `color_mode`, `gpu_graph`,
+`language`.
+
+### Sprache
+
+Die Oberfläche, `--help`, `--once` und die Man-Page gibt es auf Englisch und Deutsch. Mit
+`language="auto"` (Standard) ist rbtop deutsch, wenn die Locale es ist (`LC_ALL`,
+`LC_MESSAGES`, `LANG`), sonst englisch; `en` und `de` legen die Sprache unabhängig davon
+fest. Tasten, Konfigurationsdatei und `--json` sind in jeder Sprache gleich. Skripte, die
+die Ausgabe von `--once` lesen, sollten die Sprache festlegen: `LC_ALL=C rbtop --once`.
 
 ### Farben
 

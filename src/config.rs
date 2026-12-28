@@ -2,6 +2,7 @@
 
 use std::path::PathBuf;
 
+use crate::lang::LANGUAGES;
 pub const SORTINGS: [&str; 8] = ["pid", "program", "arguments", "threads", "user", "memory", "cpu lazy", "cpu responsive"];
 pub const COLOR_MODES: [&str; 4] = ["auto", "truecolor", "256", "none"];
 
@@ -22,6 +23,7 @@ pub struct Config {
     pub hires_graphs: bool,
     // ---- additions (GitHub feature requests)
     pub color_mode: String,
+    pub language: String,
     pub mem_graphs: bool,
     pub show_swap: bool,
     pub show_battery: bool,
@@ -50,6 +52,7 @@ impl Default for Config {
             disks_filter: String::new(),
             hires_graphs: false,
             color_mode: "auto".into(),
+            language: "auto".into(),
             mem_graphs: false,
             show_swap: true,
             show_battery: true,
@@ -74,10 +77,15 @@ pub struct OptDef {
     pub key: &'static str,
     pub kind: Kind,
     pub desc: &'static [&'static str],
+    /// the same in German
+    pub de: &'static [&'static str],
 }
 
 fn sortings() -> Vec<String> {
     SORTINGS.iter().map(|s| s.to_string()).collect()
+}
+fn languages() -> Vec<String> {
+    LANGUAGES.iter().map(|s| s.to_string()).collect()
 }
 fn color_modes() -> Vec<String> {
     COLOR_MODES.iter().map(|s| s.to_string()).collect()
@@ -87,29 +95,30 @@ fn themes() -> Vec<String> {
 }
 
 pub const OPTIONS: &[OptDef] = &[
-    OptDef { key: "color_theme", kind: Kind::Choice(themes), desc: &["Set color theme.", "Looks in ~/.config/rbtop/themes and", "the bashtop/bpytop/btop theme folders.", "Use LEFT/RIGHT to cycle."] },
-    OptDef { key: "update_ms", kind: Kind::Int, desc: &["Update time in milliseconds.", "Recommended 2000 ms or above for", "better sample times for graphs.", "Min 100, max 86399900."] },
-    OptDef { key: "proc_sorting", kind: Kind::Choice(sortings), desc: &["Processes sorting.", "\"cpu lazy\" smooths cpu usage over time,", "\"cpu responsive\" uses the last sample."] },
-    OptDef { key: "proc_reversed", kind: Kind::Bool, desc: &["Reverse sorting order."] },
-    OptDef { key: "proc_tree", kind: Kind::Bool, desc: &["Processes tree view."] },
-    OptDef { key: "check_temp", kind: Kind::Bool, desc: &["Check cpu temperature.", "Reads hwmon: coretemp, k10temp,", "zenpower, cpu_thermal, acpitz."] },
-    OptDef { key: "draw_clock", kind: Kind::Str, desc: &["Draw a clock at top of screen.", "Formatting according to strftime,", "empty string to disable."] },
-    OptDef { key: "background_update", kind: Kind::Bool, desc: &["Update main ui when menus are showing.", "Set to false to pause collection", "while a menu is open."] },
-    OptDef { key: "custom_cpu_name", kind: Kind::Str, desc: &["Custom cpu model name in cpu box.", "Empty string to disable."] },
-    OptDef { key: "proc_gradient", kind: Kind::Bool, desc: &["Show color gradient in process list."] },
-    OptDef { key: "proc_per_core", kind: Kind::Bool, desc: &["Process usage per core.", "If true, one fully used core = 100%."] },
-    OptDef { key: "disks_filter", kind: Kind::Str, desc: &["Filter for shown disks.", "Mountpoint names, \"root\" replaces \"/\".", "Separate with space.", "Prefix \"exclude=\" to exclude instead."] },
-    OptDef { key: "hires_graphs", kind: Kind::Bool, desc: &["Double horizontal graph resolution", "(two samples per braille cell)."] },
-    OptDef { key: "color_mode", kind: Kind::Choice(color_modes), desc: &["Colors sent to the terminal.", "\"auto\": truecolor, 256 where truecolor", "is known not to work, none if NO_COLOR", "is set. Use \"256\" if colors look wrong,", "e.g. over ssh from an old Terminal.app."] },
-    OptDef { key: "mem_graphs", kind: Kind::Bool, desc: &["Show graphs instead of meters", "for memory values.", "(bashtop issue #73)"] },
-    OptDef { key: "show_swap", kind: Kind::Bool, desc: &["Show swap (and zram) in mem box.", "(bashtop issue #119)"] },
-    OptDef { key: "show_battery", kind: Kind::Bool, desc: &["Show battery status in cpu box", "if a battery is found.", "(bashtop issue #199)"] },
-    OptDef { key: "show_net_disks", kind: Kind::Bool, desc: &["Show network mounts (NFS, SMB,", "sshfs, rclone ...) below the disks.", "", "Read in the background: a server", "that stops answering shows as", "\"no response\", rbtop never hangs."] },
-    OptDef { key: "show_gpu", kind: Kind::Bool, desc: &["Show GPU load/vram/temp in cpu box.", "AMD via sysfs, NVIDIA via a single", "long-running nvidia-smi.", "(bashtop issues #26, #221)"] },
-    OptDef { key: "gpu_graph", kind: Kind::Bool, desc: &["Show the GPU load over time in the", "lower half of the cpu graph.", "Set to false for the mirrored cpu", "graph of bashtop."] },
-    OptDef { key: "show_containers", kind: Kind::Bool, desc: &["Detect containers per process", "(Docker, Podman, LXC/Proxmox CT, VMs).", "Shown in detail view, filterable.", "(bashtop issue #97)"] },
-    OptDef { key: "net_device", kind: Kind::Str, desc: &["Network device to show at start.", "Empty = interface of default route."] },
-    OptDef { key: "mouse", kind: Kind::Bool, desc: &["Mouse support: scroll and click in", "process list, clickable buttons.", "Takes effect after restart."] },
+    OptDef { key: "color_theme", kind: Kind::Choice(themes), desc: &["Set color theme.", "Looks in ~/.config/rbtop/themes and", "the bashtop/bpytop/btop theme folders.", "Use LEFT/RIGHT to cycle."], de: &["Farb-Theme.", "Gesucht wird in ~/.config/rbtop/themes", "und den Theme-Ordnern von bashtop,", "bpytop und btop.", "Mit LINKS/RECHTS durchblättern."] },
+    OptDef { key: "update_ms", kind: Kind::Int, desc: &["Update time in milliseconds.", "Recommended 2000 ms or above for", "better sample times for graphs.", "Min 100, max 86399900."], de: &["Intervall in Millisekunden.", "Ab 2000 ms werden die Messwerte", "für die Graphen genauer.", "Min. 100, max. 86399900."] },
+    OptDef { key: "proc_sorting", kind: Kind::Choice(sortings), desc: &["Processes sorting.", "\"cpu lazy\" smooths cpu usage over time,", "\"cpu responsive\" uses the last sample."], de: &["Sortierung der Prozesse.", "\"cpu lazy\" glättet die CPU-Last,", "\"cpu responsive\" nimmt den letzten", "Messwert."] },
+    OptDef { key: "proc_reversed", kind: Kind::Bool, desc: &["Reverse sorting order."], de: &["Sortierung umkehren."] },
+    OptDef { key: "proc_tree", kind: Kind::Bool, desc: &["Processes tree view."], de: &["Prozesse als Baum anzeigen."] },
+    OptDef { key: "check_temp", kind: Kind::Bool, desc: &["Check cpu temperature.", "Reads hwmon: coretemp, k10temp,", "zenpower, cpu_thermal, acpitz."], de: &["CPU-Temperatur anzeigen.", "Liest hwmon: coretemp, k10temp,", "zenpower, cpu_thermal, acpitz."] },
+    OptDef { key: "draw_clock", kind: Kind::Str, desc: &["Draw a clock at top of screen.", "Formatting according to strftime,", "empty string to disable."], de: &["Uhr am oberen Rand.", "Format wie bei strftime,", "leer schaltet sie ab."] },
+    OptDef { key: "background_update", kind: Kind::Bool, desc: &["Update main ui when menus are showing.", "Set to false to pause collection", "while a menu is open."], de: &["Bei offenem Menü weiter messen.", "Mit false pausiert die Messung,", "solange ein Menü offen ist."] },
+    OptDef { key: "custom_cpu_name", kind: Kind::Str, desc: &["Custom cpu model name in cpu box.", "Empty string to disable."], de: &["Eigener Name für das CPU-Modell.", "Leer lassen für den echten Namen."] },
+    OptDef { key: "proc_gradient", kind: Kind::Bool, desc: &["Show color gradient in process list."], de: &["Farbverlauf in der Prozessliste."] },
+    OptDef { key: "proc_per_core", kind: Kind::Bool, desc: &["Process usage per core.", "If true, one fully used core = 100%."], de: &["CPU-Last der Prozesse pro Kern.", "Mit true ist ein voll ausgelasteter", "Kern 100%."] },
+    OptDef { key: "disks_filter", kind: Kind::Str, desc: &["Filter for shown disks.", "Mountpoint names, \"root\" replaces \"/\".", "Separate with space.", "Prefix \"exclude=\" to exclude instead."], de: &["Filter für die Disks.", "Namen der Mountpoints, \"root\"", "steht für \"/\". Mit Leerzeichen trennen.", "\"exclude=\" davor schließt sie aus."] },
+    OptDef { key: "hires_graphs", kind: Kind::Bool, desc: &["Double horizontal graph resolution", "(two samples per braille cell)."], de: &["Doppelte waagerechte Auflösung", "(zwei Messwerte pro Zeichen)."] },
+    OptDef { key: "color_mode", kind: Kind::Choice(color_modes), desc: &["Colors sent to the terminal.", "\"auto\": truecolor, 256 where truecolor", "is known not to work, none if NO_COLOR", "is set. Use \"256\" if colors look wrong,", "e.g. over ssh from an old Terminal.app."], de: &["Farben für das Terminal.", "\"auto\": truecolor, 256 wo truecolor", "sicher nicht geht, keine mit NO_COLOR.", "Bei falschen Farben \"256\" nehmen, z. B.", "per ssh aus einem alten Terminal.app."] },
+    OptDef { key: "language", kind: Kind::Choice(languages), desc: &["Language of the interface.", "\"auto\" follows the locale (LC_ALL,", "LC_MESSAGES, LANG)."], de: &["Sprache der Oberfläche.", "\"auto\" richtet sich nach der Locale", "(LC_ALL, LC_MESSAGES, LANG)."] },
+    OptDef { key: "mem_graphs", kind: Kind::Bool, desc: &["Show graphs instead of meters", "for memory values.", "(bashtop issue #73)"], de: &["Graphen statt Balken für die", "Speicherwerte.", "(bashtop-Issue #73)"] },
+    OptDef { key: "show_swap", kind: Kind::Bool, desc: &["Show swap (and zram) in mem box.", "(bashtop issue #119)"], de: &["Swap (und zram) beim Speicher zeigen.", "(bashtop-Issue #119)"] },
+    OptDef { key: "show_battery", kind: Kind::Bool, desc: &["Show battery status in cpu box", "if a battery is found.", "(bashtop issue #199)"], de: &["Akkustand oben im CPU-Kasten, wenn", "es einen Akku gibt.", "(bashtop-Issue #199)"] },
+    OptDef { key: "show_net_disks", kind: Kind::Bool, desc: &["Show network mounts (NFS, SMB,", "sshfs, rclone ...) below the disks.", "", "Read in the background: a server", "that stops answering shows as", "\"no response\", rbtop never hangs."], de: &["Netzlaufwerke (NFS, SMB, sshfs,", "rclone ...) unter den Disks zeigen.", "", "Gelesen wird im Hintergrund: Antwortet", "ein Server nicht, steht dort \"keine", "Antwort\", rbtop hängt nie."] },
+    OptDef { key: "show_gpu", kind: Kind::Bool, desc: &["Show GPU load/vram/temp in cpu box.", "AMD via sysfs, NVIDIA via a single", "long-running nvidia-smi.", "(bashtop issues #26, #221)"], de: &["GPU-Last, VRAM und Temperatur im", "CPU-Kasten. AMD über sysfs, NVIDIA", "über ein dauerlaufendes nvidia-smi.", "(bashtop-Issues #26, #221)"] },
+    OptDef { key: "gpu_graph", kind: Kind::Bool, desc: &["Show the GPU load over time in the", "lower half of the cpu graph.", "Set to false for the mirrored cpu", "graph of bashtop."], de: &["Verlauf der GPU-Last in der unteren", "Hälfte des CPU-Graphen.", "Mit false kommt der gespiegelte", "CPU-Graph von bashtop."] },
+    OptDef { key: "show_containers", kind: Kind::Bool, desc: &["Detect containers per process", "(Docker, Podman, LXC/Proxmox CT, VMs).", "Shown in detail view, filterable.", "(bashtop issue #97)"], de: &["Container pro Prozess erkennen", "(Docker, Podman, LXC/Proxmox-CT, VMs).", "Steht in der Detailansicht, filterbar.", "(bashtop-Issue #97)"] },
+    OptDef { key: "net_device", kind: Kind::Str, desc: &["Network device to show at start.", "Empty = interface of default route."], de: &["Netzwerkgerät beim Start.", "Leer = das Gerät der Standardroute."] },
+    OptDef { key: "mouse", kind: Kind::Bool, desc: &["Mouse support: scroll and click in", "process list, clickable buttons.", "Takes effect after restart."], de: &["Maus: Scrollen und Klicken in der", "Prozessliste, klickbare Knöpfe.", "Wirkt nach einem Neustart."] },
 ];
 
 pub fn config_dir() -> Option<PathBuf> {
@@ -146,6 +155,7 @@ impl Config {
             "disks_filter" => self.disks_filter.clone(),
             "hires_graphs" => self.hires_graphs.to_string(),
             "color_mode" => self.color_mode.clone(),
+            "language" => self.language.clone(),
             "mem_graphs" => self.mem_graphs.to_string(),
             "show_swap" => self.show_swap.to_string(),
             "show_battery" => self.show_battery.to_string(),
@@ -184,6 +194,11 @@ impl Config {
             "proc_per_core" => self.proc_per_core = b(v),
             "disks_filter" => self.disks_filter = v.into(),
             "hires_graphs" => self.hires_graphs = b(v),
+            "language" => {
+                if LANGUAGES.contains(&v) {
+                    self.language = v.into()
+                }
+            }
             "color_mode" => {
                 if COLOR_MODES.contains(&v) {
                     self.color_mode = v.into()

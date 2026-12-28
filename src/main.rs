@@ -13,6 +13,7 @@ mod iokit;
 compile_error!("rbtop supports Linux and macOS only");
 mod config;
 mod draw;
+mod lang;
 mod netmount;
 mod procs;
 mod snapshot;
@@ -22,6 +23,7 @@ mod theme;
 use collect::{Battery, Cpu, Disks, Gpus, Mem, Net};
 use config::{Config, Kind, OPTIONS, SORTINGS};
 use draw::*;
+use lang::Lang;
 use procs::Procs;
 use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
@@ -71,6 +73,7 @@ struct App {
     cfg: Config,
     th: Theme,
     scr: Screen,
+    lang: Lang,
     cpu: Cpu,
     mem: Mem,
     disks: Disks,
@@ -135,6 +138,38 @@ const HELP: &[(&str, &str)] = &[
     ("", "https://github.com/aristocratos/bashtop"),
 ];
 
+const HELP_DE: [(&str, &str); HELP.len()] = [
+    ("(Esc, M, m)", "Zeigt das Hauptmenü."),
+    ("(F2, O, o)", "Zeigt die Optionen."),
+    ("(F1, H, h)", "Zeigt diese Hilfe."),
+    ("(Strg-C, Q, q)", "Beendet rbtop."),
+    ("(+, A, a) (-, S, s)", "Intervall um 100 ms erhöhen/senken."),
+    ("(Hoch) (Runter)", "In der Prozessliste auswählen."),
+    ("(Enter)", "Details zum ausgewählten Prozess."),
+    ("(Bild auf) (Bild ab)", "Eine Seite in der Prozessliste springen."),
+    ("(Pos1) (Ende)", "Zum Anfang oder Ende der Prozessliste."),
+    ("(Links) (Rechts)", "Vorherige/nächste Sortierspalte."),
+    ("(b, B) (n, N)", "Vorheriges/nächstes Netzwerkgerät."),
+    ("(E, e)", "Baumansicht der Prozesse an/aus."),
+    ("(R, r)", "Sortierung der Prozesse umkehren."),
+    ("(F, f)", "Filter für die Prozesse eingeben."),
+    ("(C, c)", "Filter löschen."),
+    ("Auswahl (T, t)", "Prozess mit SIGTERM - 15 beenden."),
+    ("Auswahl (K, k)", "Prozess mit SIGKILL - 9 sofort beenden."),
+    ("Auswahl (I, i)", "Prozess mit SIGINT - 2 abbrechen."),
+    ("", ""),
+    ("Neu in rbtop:", ""),
+    ("Auswahl (P, p)", "Anhalten/fortsetzen, SIGSTOP/SIGCONT (#185)."),
+    ("(Z, z)", "Summen für Down-/Upload auf 0 setzen (#63)."),
+    ("(Strg-Z)", "rbtop in den Hintergrund (zurück mit fg)."),
+    ("Maus", "Scrollen, Prozesse und Knöpfe anklicken."),
+    ("Maus auf Titel", "Spaltentitel: sortieren, nochmal: umkehren."),
+    ("Filter", "Findet PID, Name, Argumente, Nutzer, Container."),
+    ("", ""),
+    ("", "Rust-Neufassung von bashtop (aristocratos):"),
+    ("", "https://github.com/aristocratos/bashtop"),
+];
+
 impl App {
     fn new(debug: bool) -> App {
         let cfg = Config::load();
@@ -144,6 +179,7 @@ impl App {
         let mut a = App {
             th,
             scr: Screen::new(w, h),
+            lang: Lang::from_config(&cfg),
             cpu: Cpu::new(&cfg.custom_cpu_name),
             mem: Mem::new(),
             disks: Disks::new(&cfg.disks_filter, cfg.show_net_disks, cfg.update_ms),
@@ -293,7 +329,14 @@ impl App {
         let (w, h) = (self.scr.w as i32, self.scr.h as i32);
         if w < 80 || h < 24 {
             let th = &self.th;
-            let msg = ["Terminal size too small:", &format!("Width = {w} Height = {h}"), "", "Needed for current config:", "Width = 80 Height = 24"];
+            let size = match self.lang {
+                Lang::En => format!("Width = {w} Height = {h}"),
+                Lang::De => format!("Breite = {w} Höhe = {h}"),
+            };
+            let msg = match self.lang {
+                Lang::En => ["Terminal size too small:", &size, "", "Needed for current config:", "Width = 80 Height = 24"],
+                Lang::De => ["Das Terminal ist zu klein:", &size, "", "Nötig sind mindestens:", "Breite = 80 Höhe = 24"],
+            };
             for (i, m) in msg.iter().enumerate() {
                 let x = (w - m.chars().count() as i32) / 2;
                 self.scr.text(x.max(0), h / 2 - 2 + i as i32, m, if i == 1 { 0xff4040 } else { th.title }, true);
@@ -324,12 +367,13 @@ impl App {
 
     fn draw_cpu(&mut self, lay: &Layout) {
         let r = lay.cpu;
+        let lang = self.lang;
         let th = &self.th;
         let s = &mut self.scr;
         draw_box(s, r.x, r.y, r.w, r.h, th.cpu_box);
         tag(s, r.x + 2, r.y, th.cpu_box, &[("cpu", th.title, true)]);
         let (title, hi, cbox) = (th.title, th.hi_fg, th.cpu_box);
-        self.btn(r.x + 10, r.y, cbox, &[("m", hi, true), ("enu", title, true)], Key::Char('m'));
+        self.btn(r.x + 10, r.y, cbox, &[("m", hi, true), (lang.t("enu", "enü"), title, true)], Key::Char('m'));
         // update ms (right)
         let ums = format!(" {}ms ", self.cfg.update_ms);
         let ux = r.x + r.w - (ums.len() as i32) - 6;
@@ -360,7 +404,7 @@ impl App {
                     "Full" => "■",
                     _ => "○",
                 };
-                let txt = format!("BAT{sym} {p}% ");
+                let txt = format!("{}{sym} {p}% ", lang.t("BAT", "AKKU"));
                 let tl = txt.chars().count() as i32;
                 let fit = [10, 6, 0].into_iter().find(|bw| ux - (tl + bw + 3) > left_end);
                 if let Some(bw) = fit {
@@ -380,7 +424,7 @@ impl App {
         }
         // uptime on bottom border
         let th = &self.th;
-        let up = format!("up {}", fmt_duration(self.cpu.uptime));
+        let up = format!("{} {}", lang.t("up", "Laufzeit"), fmt_duration(self.cpu.uptime));
         tag(s, r.x + r.w - up.len() as i32 - 4, r.y + r.h - 1, cbox, &[(&up, th.title, false)]);
         // -d: timings on the cpu box bottom border (free space, covers nothing)
         if self.debug {
@@ -494,7 +538,7 @@ impl App {
             }
         }
         // load average
-        let la = format!("Load AVG: {:>5.2} {:>5.2} {:>5.2}", self.cpu.load[0], self.cpu.load[1], self.cpu.load[2]);
+        let la = format!("{} {:>5.2} {:>5.2} {:>5.2}", lang.t("Load AVG:", "Last:    "), self.cpu.load[0], self.cpu.load[1], self.cpu.load[2]);
         s.text_max(ix, c.y + c.h - 2, &la, iw as usize, th.main_fg, false);
         if shown < threads {
             s.text(ix + iw - 6, c.y + c.h - 2, &format!("+{}", threads - shown), th.inactive_fg, false);
@@ -503,6 +547,7 @@ impl App {
 
     fn draw_mem(&mut self, lay: &Layout) {
         let r = lay.mem;
+        let lang = self.lang;
         let th = &self.th;
         let s = &mut self.scr;
         draw_box(s, r.x, r.y, r.w, r.h, th.mem_box);
@@ -525,22 +570,22 @@ impl App {
         let rows = r.h - 2;
         let m = &self.mem;
         let mut items: Vec<(&str, u64, f32, &theme::Gradient, usize)> = vec![
-            ("Used:", m.used, m.used as f32 * 100.0 / m.total as f32, &th.used, 0),
-            ("Available:", m.available, m.available as f32 * 100.0 / m.total as f32, &th.available, 1),
-            ("Cached:", m.cached, m.cached as f32 * 100.0 / m.total as f32, &th.cached, 2),
-            ("Free:", m.free, m.free as f32 * 100.0 / m.total as f32, &th.free, 3),
+            (lang.t("Used:", "Belegt:"), m.used, m.used as f32 * 100.0 / m.total as f32, &th.used, 0),
+            (lang.t("Available:", "Verfügbar:"), m.available, m.available as f32 * 100.0 / m.total as f32, &th.available, 1),
+            (lang.t("Cached:", "Cache:"), m.cached, m.cached as f32 * 100.0 / m.total as f32, &th.cached, 2),
+            (lang.t("Free:", "Frei:"), m.free, m.free as f32 * 100.0 / m.total as f32, &th.free, 3),
         ];
         let show_swap = self.cfg.show_swap && m.swap_total > 0;
         let tall = rows >= 1 + 8 + if show_swap { 5 } else { 0 };
         let mut y = r.y + 1;
         let total = fmt_bytes(m.total as f64);
-        s.text(x, y, "Total:", th.title, true);
+        s.text(x, y, lang.t("Total:", "Gesamt:"), th.title, true);
         s.text(x + w - total.len() as i32, y, &total, th.title, true);
         y += 1;
         let swap_items: Vec<(&str, u64, f32, &theme::Gradient, usize)> = if show_swap {
             vec![
-                ("Used:", m.swap_used, m.swap_used as f32 * 100.0 / m.swap_total as f32, &th.used, 4),
-                ("Free:", m.swap_free, m.swap_free as f32 * 100.0 / m.swap_total as f32, &th.free, 5),
+                (lang.t("Used:", "Belegt:"), m.swap_used, m.swap_used as f32 * 100.0 / m.swap_total as f32, &th.used, 4),
+                (lang.t("Free:", "Frei:"), m.swap_free, m.swap_free as f32 * 100.0 / m.swap_total as f32, &th.free, 5),
             ]
         } else {
             vec![]
@@ -564,8 +609,10 @@ impl App {
                 s.text(x + w - 5, *y, &ps, th.main_fg, false);
                 *y += 1;
             } else {
-                let lw = 6;
-                s.text_max(x, *y, label.trim_end_matches(':'), lw as usize, th.main_fg, false);
+                // "Belegt" needs all 6 columns, so German gets one more as a gap
+                let lw = lang.t(6, 7);
+                let label = if label == "Verfügbar:" { "Verf." } else { label.trim_end_matches(':') };
+                s.text_max(x, *y, label, 6, th.main_fg, false);
                 let tail = format!("{} {}", ps, fmt_short(val as f64));
                 let tl = tail.chars().count() as i32;
                 let gw = (w - lw - 1 - tl).max(1);
@@ -640,7 +687,7 @@ impl App {
                     s.set(cx, y, '─', th.div_line, false);
                 }
                 s.set(r.x + r.w - 1, y, '┤', th.mem_box, false);
-                tag(s, dx + 2, y, th.div_line, &[("network", th.title, true)]);
+                tag(s, dx + 2, y, th.div_line, &[(lang.t("network", "netzwerk"), th.title, true)]);
                 y += 1;
                 if y >= bottom {
                     break;
@@ -654,7 +701,7 @@ impl App {
             };
             let size = if unknown { "-".to_string() } else { fmt_short(d.total as f64) };
             let io = if stale {
-                "no response".to_string()
+                lang.t("no response", "keine Antwort").to_string()
             } else if d.io && (d.read_bps > 0.0 || d.write_bps > 0.0 || per >= 2) {
                 format!("r:{} w:{}", fmt_short(d.read_bps), fmt_short(d.write_bps))
             } else {
@@ -666,7 +713,7 @@ impl App {
                 let nm = 9;
                 s.text_max(x, y, &d.name, nm as usize - 1, th.title, true);
                 if stale || unknown {
-                    let msg = if stale { "no response" } else { "" };
+                    let msg = if stale { lang.t("no response", "keine Antwort") } else { "" };
                     s.text_max(x + nm, y, msg, (w - nm - size.len() as i32 - 1).max(0) as usize, warn, false);
                 } else {
                     let ps = format!("{:>4.0}%", d.used_pct);
@@ -701,7 +748,7 @@ impl App {
                 y += per - 1;
                 continue;
             }
-            let lines: [(&str, f32, u64, &theme::Gradient); 2] = [("Used:", d.used_pct, d.used, &th.used), ("Free:", 100.0 - d.used_pct, d.free, &th.free)];
+            let lines: [(&str, f32, u64, &theme::Gradient); 2] = [(lang.t("Used:", "Belegt"), d.used_pct, d.used, &th.used), (lang.t("Free:", "Frei"), 100.0 - d.used_pct, d.free, &th.free)];
             for (i, (label, pct, val, grad)) in lines.iter().enumerate() {
                 // per == 2: "Used" only, per == 3: "Used" and "Free"
                 if i + 1 >= per as usize {
@@ -724,6 +771,7 @@ impl App {
 
     fn draw_net(&mut self, lay: &Layout) {
         let r = lay.net;
+        let lang = self.lang;
         let (cbox, title, hi, div, mainfg) = (self.th.net_box, self.th.title, self.th.hi_fg, self.th.div_line, self.th.main_fg);
         draw_box(&mut self.scr, r.x, r.y, r.w, r.h, cbox);
         tag(&mut self.scr, r.x + 2, r.y, cbox, &[("net", title, true)]);
@@ -759,14 +807,14 @@ impl App {
         let dl = [
             format!("▼ {}/s", fmt_bytes(n.rx_bps)),
             format!("▼ ({})", fmt_bits(n.rx_bps)),
-            format!("Top: {}/s", fmt_bytes(n.rx_top)),
-            format!("Total: {}", fmt_bytes(n.rx_total as f64)),
+            format!("{} {}/s", lang.t("Top:", "Max:"), fmt_bytes(n.rx_top)),
+            format!("{} {}", lang.t("Total:", "Gesamt:"), fmt_bytes(n.rx_total as f64)),
         ];
         let ul = [
             format!("▲ {}/s", fmt_bytes(n.tx_bps)),
             format!("▲ ({})", fmt_bits(n.tx_bps)),
-            format!("Top: {}/s", fmt_bytes(n.tx_top)),
-            format!("Total: {}", fmt_bytes(n.tx_total as f64)),
+            format!("{} {}/s", lang.t("Top:", "Max:"), fmt_bytes(n.tx_top)),
+            format!("{} {}", lang.t("Total:", "Gesamt:"), fmt_bytes(n.tx_total as f64)),
         ];
         let lines_each = half.clamp(1, 4) as usize;
         let order = [0usize, 3, 1, 2]; // most important first when space is short
@@ -808,6 +856,7 @@ impl App {
     }
 
     fn draw_detail(&mut self, r: Rect) {
+        let lang = self.lang;
         let th = &self.th;
         let s = &mut self.scr;
         let Some(d) = &self.procs.detail else { return };
@@ -831,10 +880,10 @@ impl App {
                 let elapsed = self.cpu.uptime - p.start as f64 / self.procs.clk_tck();
                 let parent = self.procs.map.get(&p.ppid).map(|pp| pp.name.clone()).unwrap_or_else(|| p.ppid.to_string());
                 let pairs: [(&str, String); 6] = [
-                    ("Status:", procs::state_name(p.state).to_string()),
-                    ("Elapsed:", fmt_duration(elapsed)),
-                    ("Parent:", parent),
-                    ("User:", self.procs.user(p.uid)),
+                    ("Status:", lang.state(p.state).to_string()),
+                    (lang.t("Elapsed:", "Laufzeit:"), fmt_duration(elapsed)),
+                    (lang.t("Parent:", "Eltern:"), parent),
+                    (lang.t("User:", "Nutzer:"), self.procs.user(p.uid)),
                     ("Threads:", p.threads.to_string()),
                     ("Nice:", p.nice.to_string()),
                 ];
@@ -847,7 +896,7 @@ impl App {
                 }
                 y += (pairs.len() as i32 + ncols - 1) / ncols;
                 let ms = fmt_bytes(p.rss as f64);
-                let nx = s.text(x, y, "Memory:", th.title, true);
+                let nx = s.text(x, y, lang.t("Memory:", "Speicher:"), th.title, true);
                 let nx = s.text(nx + 1, y, &format!("{:>4.1}% ", p.mem_pct), th.main_fg, false);
                 let mw = (w - (nx - x) - ms.len() as i32 - 1).clamp(1, 40);
                 meter(s, nx, y, mw, p.mem_pct, &th.used, th.inactive_fg);
@@ -855,11 +904,11 @@ impl App {
                 y += 1;
                 if y < r.y + r.h - 2 {
                     let io = match (d.io_read, d.io_write) {
-                        (Some(r), Some(wr)) => format!("r {}/s w {}/s (total r {} w {})", fmt_short(d.io_rps), fmt_short(d.io_wps), fmt_short(r as f64), fmt_short(wr as f64)),
-                        _ => "no permission".into(),
+                        (Some(r), Some(wr)) => format!("r {}/s w {}/s ({} r {} w {})", fmt_short(d.io_rps), fmt_short(d.io_wps), lang.t("total", "gesamt"), fmt_short(r as f64), fmt_short(wr as f64)),
+                        _ => lang.t("no permission", "keine Berechtigung").into(),
                     };
-                    let nx = s.text(x, y, "IO:", th.title, true);
-                    s.text_max(nx + 1, y, &io, (w - 4).max(0) as usize, th.main_fg, false);
+                    let nx = s.text(x, y, lang.t("IO:", "E/A:"), th.title, true);
+                    s.text_max(nx + 1, y, &io, (x + w - nx - 1).max(0) as usize, th.main_fg, false);
                     y += 1;
                 }
                 let cmd = if p.cmd.is_empty() { format!("[{}]", p.name) } else { p.cmd.clone() };
@@ -871,25 +920,26 @@ impl App {
                 }
             }
             None => {
-                s.text(x, y, "Process has exited.", 0xff6060, true);
+                s.text(x, y, lang.t("Process has exited.", "Der Prozess ist beendet."), 0xff6060, true);
             }
         }
         // bottom: close hint
-        let bx = r.x + r.w - 12;
-        let _ = (hi, tl, pb);
-        self.btn(bx, r.y + r.h - 1, pb, &[("↵", hi, true), (" close", tl, false)], Key::Enter);
+        let close = [("↵", hi, true), (lang.t(" close", " schließen"), tl, false)];
+        self.btn(r.x + r.w - 3 - tag_len(&close), r.y + r.h - 1, pb, &close, Key::Enter);
     }
 
     fn draw_procs(&mut self, lay: &Layout) {
         let r = lay.procs;
+        let lang = self.lang;
+        let boxname = lang.t("processes", "prozesse");
         let (pb, title, hi, inactive, mainfg) = (self.th.proc_box, self.th.title, self.th.hi_fg, self.th.inactive_fg, self.th.main_fg);
         draw_box(&mut self.scr, r.x, r.y, r.w, r.h, pb);
-        tag(&mut self.scr, r.x + 2, r.y, pb, &[("processes", title, true)]);
+        tag(&mut self.scr, r.x + 2, r.y, pb, &[(boxname, title, true)]);
         // top-right controls, right to left; skipped when they don't fit
-        let min_x = r.x + 2 + tag_len(&[("processes", title, true)]) + 1;
+        let min_x = r.x + 2 + tag_len(&[(boxname, title, true)]) + 1;
         let sort = self.cfg.proc_sorting.clone();
         let mut x = r.x + r.w - 2;
-        let sort_parts: [(&str, Color, bool); 3] = [("‹ ", hi, true), (&sort, title, true), (" ›", hi, true)];
+        let sort_parts: [(&str, Color, bool); 3] = [("‹ ", hi, true), (lang.sorting(&sort), title, true), (" ›", hi, true)];
         let sl = tag_len(&sort_parts);
         if x - sl >= min_x {
             x -= sl;
@@ -900,13 +950,13 @@ impl App {
         // an active filter has priority over the tree/reverse buttons
         let reserve = if self.filter_input || !self.filter.is_empty() { (self.filter.chars().count() as i32 + 8).min(24) } else { 0 };
         let rev_c = if self.cfg.proc_reversed { title } else { inactive };
-        let rparts: [(&str, Color, bool); 2] = [("r", hi, true), ("everse", rev_c, self.cfg.proc_reversed)];
+        let rparts: [(&str, Color, bool); 2] = [("r", hi, true), (lang.t("everse", "ückwärts"), rev_c, self.cfg.proc_reversed)];
         if x - tag_len(&rparts) - 1 - reserve >= min_x {
             x -= tag_len(&rparts) + 1;
             self.btn(x, r.y, pb, &rparts, Key::Char('r'));
         }
         let tree_c = if self.cfg.proc_tree { title } else { inactive };
-        let tparts: [(&str, Color, bool); 2] = [("e", hi, true), (" tree", tree_c, self.cfg.proc_tree)];
+        let tparts: [(&str, Color, bool); 2] = [("e", hi, true), (lang.t(" tree", " Baum"), tree_c, self.cfg.proc_tree)];
         if x - tag_len(&tparts) - 1 - reserve >= min_x {
             x -= tag_len(&tparts) + 1;
             self.btn(x, r.y, pb, &tparts, Key::Char('e'));
@@ -971,7 +1021,7 @@ impl App {
             }
             let sorted = is_sorted(key);
             // narrow column: short title instead of a cut-off one
-            let txt = if txt == "Arguments:" && (w as usize) < txt.len() + 1 { "Args:" } else { txt };
+            let txt = if key == "arguments" && (w as usize) < txt.len() + 1 { "Args:" } else { txt };
             let label = if sorted { format!("{}{}", txt.trim_end_matches(':'), arrow) } else { txt.to_string() };
             // always one blank before the next column ("ArgumentsThreads:" at 120 columns)
             let t = if right { rpad(&label, w as usize - 1) + " " } else { pad(&label, (w as usize).saturating_sub(1)) + " " };
@@ -981,10 +1031,10 @@ impl App {
         };
         let s = &mut self.scr;
         header(s, "Pid:", pid_w, "pid", false, 0);
-        header(s, if tree { "Tree:" } else { "Program:" }, prog_w, "program", false, 1);
-        header(s, "Arguments:", args_w, "arguments", false, 2);
+        header(s, if tree { lang.t("Tree:", "Baum:") } else { lang.t("Program:", "Programm:") }, prog_w, "program", false, 1);
+        header(s, lang.t("Arguments:", "Argumente:"), args_w, "arguments", false, 2);
         header(s, "Threads:", thr_w, "threads", false, 3);
-        header(s, "User:", user_w, "user", false, 4);
+        header(s, lang.t("User:", "Benutzer:"), user_w, "user", false, 4);
         header(s, "Mem%", mem_w, "memory", true, 5);
         header(s, "Cpu%", cpu_w, "cpu", true, 6);
         // column headers are clickable: sort by column, click again to reverse
@@ -1055,8 +1105,8 @@ impl App {
         let active = self.sel.is_some() || self.procs.detail.is_some();
         let ac = if active { title } else { inactive };
         let mut bx = r.x + 1;
-        bx = self.btn(bx, by, pb, &[("↑", hi, true), (" select ", title, false), ("↓", hi, true)], Key::Down);
-        let items: [(&str, &str, char); 5] = [("↵", " info", '\r'), ("t", "erminate", 't'), ("k", "ill", 'k'), ("i", "nterrupt", 'i'), ("p", "ause", 'p')];
+        bx = self.btn(bx, by, pb, &[("↑", hi, true), (lang.t(" select ", " wählen "), title, false), ("↓", hi, true)], Key::Down);
+        let items: [(&str, &str, char); 5] = [("↵", " info", '\r'), ("t", lang.t("erminate", " beenden"), 't'), ("k", "ill", 'k'), ("i", lang.t("nterrupt", " abbruch"), 'i'), ("p", "ause", 'p')];
         for (k, rest, ch) in items {
             let need = tag_len(&[(k, hi, true), (rest, ac, false)]);
             if bx + need > r.x + r.w - 14 {
@@ -1097,9 +1147,10 @@ impl App {
             let x = r.x + (r.w - l.chars().count() as i32) / 2;
             self.scr.text(x, r.y + 1 + i as i32, l, if i == 3 { th.inactive_fg.max(0x808080) } else { c }, true);
         }
-        let items = ["Options", "Help", "Quit"];
+        // (key, rest of the word)
+        let items = self.lang.t([("O", "ptions"), ("H", "elp"), ("Q", "uit")], [("O", "ptionen"), ("H", "ilfe"), ("Q", " Beenden")]);
         let keys = [Key::Char('o'), Key::Char('h'), Key::Char('q')];
-        for (i, it) in items.iter().enumerate() {
+        for (i, (first, rest)) in items.iter().enumerate() {
             let y = r.y + 6 + i as i32 * 3;
             let w = 20;
             let x = r.x + (r.w - w) / 2;
@@ -1107,9 +1158,9 @@ impl App {
             if i == sel {
                 self.scr.fill(x, y, w, 2, bg);
             }
-            let tx = x + (w - it.len() as i32) / 2;
-            self.scr.text(tx, y, &it[..1], self.th.hi_fg.max(if i == sel { fg } else { 0 }), true);
-            self.scr.text(tx + 1, y, &it[1..], fg, true);
+            let tx = x + (w - 1 - rest.len() as i32) / 2;
+            self.scr.text(tx, y, first, self.th.hi_fg.max(if i == sel { fg } else { 0 }), true);
+            self.scr.text(tx + 1, y, rest, fg, true);
             for yy in y..y + 2 {
                 self.buttons.push(Button { x, w, y: yy, key: keys[i] });
             }
@@ -1117,17 +1168,19 @@ impl App {
     }
 
     fn draw_help(&mut self, page: usize) {
+        let lang = self.lang;
+        let help = lang.t(HELP, &HELP_DE);
         let sh = self.scr.h as i32;
-        let h = (HELP.len() as i32 + 3).min(sh - 2);
-        let r = self.overlay_box(76, h, self.th.cpu_box, "help");
+        let h = (help.len() as i32 + 3).min(sh - 2);
+        let r = self.overlay_box(76, h, self.th.cpu_box, lang.t("help", "hilfe"));
         let per = (r.h - 3).max(1) as usize;
-        let pages = HELP.len().div_ceil(per);
+        let pages = help.len().div_ceil(per);
         let page = page.min(pages.saturating_sub(1));
         let th = &self.th;
         let s = &mut self.scr;
-        s.text(r.x + 2, r.y + 1, &pad("Key:", 22), th.title, true);
-        s.text(r.x + 24, r.y + 1, "Description:", th.title, true);
-        for (i, (k, d)) in HELP.iter().skip(page * per).take(per).enumerate() {
+        s.text(r.x + 2, r.y + 1, &pad(lang.t("Key:", "Taste:"), 22), th.title, true);
+        s.text(r.x + 24, r.y + 1, lang.t("Description:", "Beschreibung:"), th.title, true);
+        for (i, (k, d)) in help.iter().skip(page * per).take(per).enumerate() {
             let y = r.y + 2 + i as i32;
             s.text(r.x + 2, y, k, th.main_fg, true);
             s.text_max(r.x + 24, y, d, (r.w - 26) as usize, th.main_fg, false);
@@ -1138,8 +1191,9 @@ impl App {
     }
 
     fn draw_options(&mut self, sel: usize, edit: Option<String>) {
+        let lang = self.lang;
         let sh = self.scr.h as i32;
-        let r = self.overlay_box(96, (OPTIONS.len() as i32 + 4).min(sh - 2), self.th.cpu_box, "options");
+        let r = self.overlay_box(96, (OPTIONS.len() as i32 + 4).min(sh - 2), self.th.cpu_box, lang.t("options", "optionen"));
         let th = &self.th;
         let s = &mut self.scr;
         let lw = 44;
@@ -1168,18 +1222,19 @@ impl App {
             s.set(r.x + lw, xx, '│', th.div_line, false);
         }
         if let Some(o) = OPTIONS.get(sel) {
-            for (i, d) in o.desc.iter().enumerate() {
+            for (i, d) in lang.t(o.desc, o.de).iter().enumerate() {
                 s.text_max(r.x + lw + 2, r.y + 2 + i as i32, d, (r.w - lw - 3) as usize, th.main_fg, false);
             }
             let hint = match o.kind {
-                Kind::Bool | Kind::Choice(_) | Kind::Int => "←/→ change",
-                Kind::Str => if edit.is_some() { "↵ save  Esc cancel" } else { "↵ edit" },
+                Kind::Bool | Kind::Choice(_) | Kind::Int => lang.t("←/→ change", "←/→ ändern"),
+                Kind::Str => if edit.is_some() { lang.t("↵ save  Esc cancel", "↵ speichern  Esc abbrechen") } else { lang.t("↵ edit", "↵ bearbeiten") },
             };
             s.text(r.x + lw + 2, r.y + r.h - 2, hint, th.hi_fg, true);
         }
     }
 
     fn draw_signal(&mut self, verb: &str, signame: &str, pid: i32, name: &str, sel: usize, result: Option<Vec<String>>) {
+        let lang = self.lang;
         let r = self.overlay_box(44, 9, self.th.proc_box, verb);
         let th = &self.th;
         let center = |s: &mut Screen, y: i32, t: &str, c: Color, b: bool| {
@@ -1192,9 +1247,12 @@ impl App {
                 if let Some(f) = v.get_mut(0..1) {
                     f.make_ascii_uppercase();
                 }
-                center(&mut self.scr, r.y + 2, &format!("{v} {} ({pid})?", trunc(name, 20)), th.title, true);
+                center(&mut self.scr, r.y + 2, &match lang {
+                    Lang::En => format!("{v} {} ({pid})?", trunc(name, 20)),
+                    Lang::De => format!("{} ({pid}) {verb}?", trunc(name, 18)),
+                }, th.title, true);
                 center(&mut self.scr, r.y + 3, &format!("Signal {signame}"), th.main_fg, false);
-                let opts = ["Yes", "+Tree", "No"];
+                let opts = lang.t(["Yes", "+Tree", "No"], ["Ja", "+Baum", "Nein"]);
                 let mut x = r.x + 4;
                 for (i, o) in opts.iter().enumerate() {
                     let t = format!("[ {o} ]");
@@ -1212,7 +1270,7 @@ impl App {
                     self.buttons.push(Button { x, w, y: r.y + 5, key });
                     x += w + 3;
                 }
-                center(&mut self.scr, r.y + 7, "+Tree also signals all children", th.inactive_fg.max(0x606060), false);
+                center(&mut self.scr, r.y + 7, lang.t("+Tree also signals all children", "+Baum gilt auch für alle Kindprozesse"), th.inactive_fg.max(0x606060), false);
             }
             Some(lines) => {
                 for (i, l) in lines.iter().take(3).enumerate() {
@@ -1319,6 +1377,7 @@ impl App {
                     }
                     return;
                 }
+                let lang = self.lang;
                 let act = |me: &mut App, tree: bool| {
                     // (pid, start time when listed): a pid whose start time changed
                     // belongs to a new process by now and is skipped
@@ -1339,18 +1398,21 @@ impl App {
                             Err(e) => err = Some(e),
                         }
                     }
-                    let mut lines = vec![format!("Sending signal {signame} to pid {pid}{}!", if tree { " + tree" } else { "" })];
+                    let mut lines = vec![match lang {
+                        Lang::En => format!("Sending signal {signame} to pid {pid}{}!", if tree { " + tree" } else { "" }),
+                        Lang::De => format!("Sende {signame} an PID {pid}{}", if tree { " + Baum" } else { "" }),
+                    }];
                     if ok == 0 && err.is_none() {
-                        lines.push("Process is gone (pid exited or reused)".into());
+                        lines.push(lang.t("Process is gone (pid exited or reused)", "Der Prozess ist nicht mehr da").into());
                     } else if let Some(e) = err {
-                        lines.push(format!("Failed: {e}"));
+                        lines.push(format!("{}: {e}", lang.t("Failed", "Fehler")));
                         if ok > 0 {
-                            lines.push(format!("{ok}/{} processes signalled", targets.len()));
+                            lines.push(format!("{ok}/{} {}", targets.len(), lang.t("processes signalled", "Prozesse erreicht")));
                         }
                     } else {
-                        lines.push(if ok > 1 { format!("Success! ({ok} processes)") } else { "Success!".into() });
+                        lines.push(if ok > 1 { format!("{} ({ok} {})", lang.t("Success!", "Erledigt!"), lang.t("processes", "Prozesse")) } else { lang.t("Success!", "Erledigt!").into() });
                         if gone > 0 {
-                            lines.push(format!("{gone} already gone, skipped"));
+                            lines.push(format!("{gone} {}", lang.t("already gone, skipped", "schon weg, übersprungen")));
                         }
                     }
                     me.mode = Mode::Signal { sig, verb, signame, pid, start, name: name.clone(), sel, result: Some(lines) };
@@ -1359,6 +1421,7 @@ impl App {
                     Key::Left | Key::BackTab => self.mode = Mode::Signal { sig, verb, signame, pid, start, name, sel: (sel + 2) % 3, result },
                     Key::Right | Key::Tab => self.mode = Mode::Signal { sig, verb, signame, pid, start, name, sel: (sel + 1) % 3, result },
                     Key::Char('y') | Key::Char('Y') => act(self, false),
+                    Key::Char('j') | Key::Char('J') if lang == Lang::De => act(self, false),
                     Key::Char('a') | Key::Char('A') => act(self, true),
                     Key::Enter => match sel {
                         0 => act(self, false),
@@ -1383,6 +1446,7 @@ impl App {
                 self.set_colors();
             }
             "color_mode" => self.set_colors(),
+            "language" => self.lang = Lang::from_config(&self.cfg),
             "disks_filter" => self.disks.set_filter(&self.cfg.disks_filter),
             "show_net_disks" => self.disks.set_show_net(self.cfg.show_net_disks),
             "custom_cpu_name" => {
@@ -1472,16 +1536,20 @@ impl App {
     fn signal_dialog(&mut self, c: char) {
         let Some(pid) = self.sel_pid() else { return };
         let Some((name, start)) = self.procs.map.get(&pid).map(|p| (p.name.clone(), p.start)) else { return };
+        let lang = self.lang;
         let (sig, verb, signame) = match c {
-            't' => (libc::SIGTERM, "terminate", "SIGTERM - 15"),
-            'k' => (libc::SIGKILL, "kill", "SIGKILL - 9"),
-            'i' => (libc::SIGINT, "interrupt", "SIGINT - 2"),
+            't' => (libc::SIGTERM, lang.t("terminate", "beenden"), "SIGTERM - 15"),
+            'k' => (libc::SIGKILL, lang.t("kill", "sofort beenden"), "SIGKILL - 9"),
+            'i' => (libc::SIGINT, lang.t("interrupt", "abbrechen"), "SIGINT - 2"),
             _ => {
                 let stopped = matches!(procs::read_state(pid), Some('T') | Some('t'));
-                if stopped { (libc::SIGCONT, "continue", "SIGCONT - 18") } else { (libc::SIGSTOP, "stop", "SIGSTOP - 19") }
+                if stopped { (libc::SIGCONT, lang.t("continue", "fortsetzen"), "SIGCONT - 18") } else { (libc::SIGSTOP, lang.t("stop", "anhalten"), "SIGSTOP - 19") }
             }
         };
-        let result = (!procs::signal_allowed(pid)).then(|| vec![format!("Not sending {signame} to pid {pid}!"), "pid 0 and 1 (kernel, init/launchd) are".into(), "protected: that would stop the system".into()]);
+        let result = (!procs::signal_allowed(pid)).then(|| match lang {
+            Lang::En => vec![format!("Not sending {signame} to pid {pid}!"), "pid 0 and 1 (kernel, init/launchd) are".into(), "protected: that would stop the system".into()],
+            Lang::De => vec![format!("{signame} nicht an PID {pid} gesendet!"), "PID 0 und 1 (Kernel, init/launchd) sind".into(), "geschützt, sonst steht das System".into()],
+        });
         self.mode = Mode::Signal { sig, verb, signame, pid, start, name, sel: 0, result };
     }
 
@@ -1660,7 +1728,7 @@ impl App {
             Key::Char(c @ ('t' | 'k' | 'i' | 'p')) => self.signal_dialog(c),
             Key::Char('z') => {
                 self.net.reset_totals();
-                self.status = Some(("totals reset".into(), Instant::now()));
+                self.status = Some((self.lang.t("totals reset", "Summen auf 0").into(), Instant::now()));
             }
             _ => {}
         }
@@ -1757,7 +1825,11 @@ fn main() {
                 }
             },
             "-h" | "--help" => {
-                println!("rbtop {} — bashtop rewritten in Rust\n\nUSAGE: rbtop [-d|--debug] [-v|--version]\n       rbtop --once|--json [--procs N]\n\n  -d         show collect/draw timings on the cpu box border\n  --once     measure for one second, print the values as plain text and exit\n  --json     the same as JSON\n  --procs N  at most N processes (default: 10 with --once, all with --json)\n\nConfig: ~/.config/rbtop/rbtop.cfg (bashtop.cfg is read as fallback)\nThemes: bashtop/bpytop/btop .theme files in ~/.config/rbtop/themes", env!("CARGO_PKG_VERSION"));
+let v = env!("CARGO_PKG_VERSION");
+                match Lang::from_config(&Config::load()) {
+                    Lang::En => println!("rbtop {} — bashtop rewritten in Rust\n\nUSAGE: rbtop [-d|--debug] [-v|--version]\n       rbtop --once|--json [--procs N]\n\n  -d         show collect/draw timings on the cpu box border\n  --once     measure for one second, print the values as plain text and exit\n  --json     the same as JSON\n  --procs N  at most N processes (default: 10 with --once, all with --json)\n\nConfig: ~/.config/rbtop/rbtop.cfg (bashtop.cfg is read as fallback)\nThemes: bashtop/bpytop/btop .theme files in ~/.config/rbtop/themes", v),
+                    Lang::De => println!("rbtop {} — bashtop in Rust\n\nAUFRUF: rbtop [-d|--debug] [-v|--version]\n        rbtop --once|--json [--procs N]\n\n  -d         Mess- und Zeichenzeiten auf dem Rand des CPU-Kastens zeigen\n  --once     eine Sekunde messen, die Werte als Text ausgeben und beenden\n  --json     dasselbe als JSON\n  --procs N  höchstens N Prozesse (Standard: 10 mit --once, alle mit --json)\n\nKonfiguration: ~/.config/rbtop/rbtop.cfg (ersatzweise bashtop.cfg)\nThemes: .theme-Dateien von bashtop/bpytop/btop in ~/.config/rbtop/themes", v),
+                }
                 return;
             }
             _ => {

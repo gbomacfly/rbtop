@@ -6,9 +6,9 @@ name: pages
 on:
   push:
     branches: [main]
-    paths: ["*.md", "rbtop.1", "docs/**", ".github/workflows/pages.yml"]
+    paths: ["*.md", "rbtop*.1", "docs/**", ".github/workflows/pages.yml"]
   pull_request:
-    paths: ["*.md", "rbtop.1", "docs/**", ".github/workflows/pages.yml"]
+    paths: ["*.md", "rbtop*.1", "docs/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
