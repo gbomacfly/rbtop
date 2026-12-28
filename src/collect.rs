@@ -1106,6 +1106,11 @@ impl Gpus {
         }
     }
 
+    /// nvidia-smi runs but has not printed anything yet.
+    pub fn pending(&self) -> bool {
+        self.nvidia.as_ref().is_some_and(|n| n.lock().is_ok_and(|v| v.is_empty()))
+    }
+
     /// Restart nvidia-smi when the update interval changed, so it does not keep
     /// polling at the old rate. Called once per tick, after the value settled.
     pub fn retune(&mut self, update_ms: u64) {

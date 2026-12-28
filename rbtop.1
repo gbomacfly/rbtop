@@ -6,6 +6,11 @@ rbtop \- resource monitor for Linux and macOS, bashtop rewritten in Rust
 .RB [ \-d | \-\-debug ]
 .RB [ \-v | \-\-version ]
 .RB [ \-h | \-\-help ]
+.br
+.B rbtop
+.BR \-\-once | \-\-json
+.RB [ \-\-procs
+.IR N ]
 .SH DESCRIPTION
 .B rbtop
 shows CPU, memory, disks, network and processes in the terminal, with the
@@ -26,6 +31,19 @@ and never blocks rbtop.
 .TP
 .BR \-d ", " \-\-debug
 Show the time taken to collect and draw each update on the border of the cpu box.
+.TP
+.B \-\-once
+Measure for one second, print the values as plain text and exit. One fact per
+line, without boxes, tables or colors, for screen readers and logs. Needs no
+terminal.
+.TP
+.B \-\-json
+The same measurement as one line of JSON. Units are part of the names, unknown
+values are null. It contains the full command lines of all processes.
+.TP
+.BI \-\-procs " N"
+List at most \fIN\fR processes (default: 10 with \fB\-\-once\fR, all with
+\fB\-\-json\fR).
 .TP
 .BR \-v ", " \-\-version
 Print the version and exit.

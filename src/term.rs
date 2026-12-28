@@ -286,6 +286,12 @@ fn to_256(c: Color) -> u8 {
     }
 }
 
+/// Like the cells of the screen: no control or invisible characters. For
+/// text that is printed without the screen.
+pub fn plain(s: &str) -> String {
+    s.chars().map(sanitize).collect()
+}
+
 #[inline]
 fn sanitize(ch: char) -> char {
     let u = ch as u32;

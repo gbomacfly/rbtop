@@ -15,6 +15,7 @@ mod config;
 mod draw;
 mod netmount;
 mod procs;
+mod snapshot;
 mod term;
 mod theme;
 
@@ -799,21 +800,10 @@ impl App {
         let mut y = r.y + 1;
         match p {
             Some(p) => {
-                let status = match p.state {
-                    'R' => "Running",
-                    'S' => "Sleeping",
-                    'D' => "Disk sleep",
-                    'Z' => "Zombie",
-                    'T' => "Stopped",
-                    't' => "Traced",
-                    'I' => "Idle",
-                    'X' => "Dead",
-                    _ => "Unknown",
-                };
                 let elapsed = self.cpu.uptime - p.start as f64 / self.procs.clk_tck();
                 let parent = self.procs.map.get(&p.ppid).map(|pp| pp.name.clone()).unwrap_or_else(|| p.ppid.to_string());
                 let pairs: [(&str, String); 6] = [
-                    ("Status:", status.to_string()),
+                    ("Status:", procs::state_name(p.state).to_string()),
                     ("Elapsed:", fmt_duration(elapsed)),
                     ("Parent:", parent),
                     ("User:", self.procs.user(p.uid)),
@@ -1719,15 +1709,27 @@ impl App {
 
 fn main() {
     let mut debug = false;
-    for a in std::env::args().skip(1) {
+    let mut format = None;
+    let mut max_procs = None;
+    let mut args = std::env::args().skip(1);
+    while let Some(a) = args.next() {
         match a.as_str() {
             "-v" | "--version" => {
                 println!("rbtop {}", env!("CARGO_PKG_VERSION"));
                 return;
             }
             "-d" | "--debug" => debug = true,
+            "--once" => format = format.or(Some(snapshot::Format::Text)),
+            "--json" => format = Some(snapshot::Format::Json),
+            "--procs" => match args.next().and_then(|n| n.parse::<usize>().ok()) {
+                Some(n) => max_procs = Some(n),
+                None => {
+                    eprintln!("--procs needs a number");
+                    std::process::exit(1);
+                }
+            },
             "-h" | "--help" => {
-                println!("rbtop {} — bashtop rewritten in Rust\n\nUSAGE: rbtop [-d|--debug] [-v|--version]\n\n  -d  show collect/draw timings on the cpu box border\n\nConfig: ~/.config/rbtop/rbtop.cfg (bashtop.cfg is read as fallback)\nThemes: bashtop/bpytop/btop .theme files in ~/.config/rbtop/themes", env!("CARGO_PKG_VERSION"));
+                println!("rbtop {} — bashtop rewritten in Rust\n\nUSAGE: rbtop [-d|--debug] [-v|--version]\n       rbtop --once|--json [--procs N]\n\n  -d         show collect/draw timings on the cpu box border\n  --once     measure for one second, print the values as plain text and exit\n  --json     the same as JSON\n  --procs N  at most N processes (default: 10 with --once, all with --json)\n\nConfig: ~/.config/rbtop/rbtop.cfg (bashtop.cfg is read as fallback)\nThemes: bashtop/bpytop/btop .theme files in ~/.config/rbtop/themes", env!("CARGO_PKG_VERSION"));
                 return;
             }
             _ => {
@@ -1736,8 +1738,15 @@ fn main() {
             }
         }
     }
+    if let Some(f) = format {
+        std::process::exit(snapshot::run(f, max_procs));
+    }
+    if max_procs.is_some() {
+        eprintln!("--procs works with --once and --json only");
+        std::process::exit(1);
+    }
     if unsafe { libc::isatty(0) } == 0 || unsafe { libc::isatty(1) } == 0 {
-        eprintln!("rbtop needs an interactive terminal");
+        eprintln!("rbtop needs an interactive terminal; --once and --json work without one");
         std::process::exit(1);
     }
     std::panic::set_hook(Box::new(|info| {

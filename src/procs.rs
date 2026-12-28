@@ -369,6 +369,20 @@ pub fn read_state(pid: i32) -> Option<char> {
 /// PID 0 (macOS kernel_task; kill(0, ..) would hit rbtop's own process group)
 /// and PID 1 (init/systemd/launchd, killing it takes the system down) are
 /// never signalled, and neither are negative pids (process groups).
+pub fn state_name(state: char) -> &'static str {
+    match state {
+        'R' => "Running",
+        'S' => "Sleeping",
+        'D' => "Disk sleep",
+        'Z' => "Zombie",
+        'T' => "Stopped",
+        't' => "Traced",
+        'I' => "Idle",
+        'X' => "Dead",
+        _ => "Unknown",
+    }
+}
+
 pub fn signal_allowed(pid: i32) -> bool {
     pid > 1
 }

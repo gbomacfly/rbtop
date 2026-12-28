@@ -22,11 +22,15 @@ is a self-assessment from the code; there has been no test with assistive techno
 - **Less movement:** a longer `update_ms` makes the display change less often, and
   `draw_clock=""` removes the clock that changes every second.
 
+- **Plain text:** `rbtop --once` prints all values once as text, one fact per line, without
+  boxes, tables or graphs, and exits. This is the way to use rbtop with a screen reader.
+
 ## What does not work
 
-- **Screen readers:** rbtop redraws parts of the screen at arbitrary positions, and draws
-  boxes, bars and braille graphs. Screen readers read that poorly or not at all. There is
-  no plain text output. Use `ps`, `top -b` (Linux) or `top -l 1` (macOS) instead.
+- **Screen readers in the interface:** rbtop redraws parts of the screen at arbitrary
+  positions, and draws boxes, bars and braille graphs. Screen readers read that poorly or
+  not at all. Use `rbtop --once` for the values. Ending or pausing processes works in the
+  interface only; use `kill` instead.
 - **Language:** the interface is English only.
 
 ## Reporting barriers

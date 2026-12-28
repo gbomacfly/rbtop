@@ -700,6 +700,9 @@ impl Gpus {
             push(h, s.util);
         }
     }
+    pub fn pending(&self) -> bool {
+        false
+    }
     pub fn shutdown(&mut self) {}
     /// Nothing to retune: no helper process on macOS.
     pub fn retune(&mut self, _update_ms: u64) {}

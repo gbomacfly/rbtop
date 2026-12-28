@@ -283,6 +283,27 @@ Notes:
   `xattr -d com.apple.quarantine rbtop` once. Files downloaded with `curl` and the
   Homebrew install are not affected.
 
+## Text and JSON output
+
+`rbtop --once` measures for one second, prints the values as plain text and exits. There
+are no boxes, tables or colours, one fact per line, which suits screen readers, logs and
+`grep`. `rbtop --json` prints the same measurement as one line of JSON. Neither needs a
+terminal, so they work over ssh, in cron jobs and in containers without `-it`.
+
+```bash
+rbtop --once                 # with the 10 processes using the most CPU
+rbtop --once --procs 30      # or 30
+rbtop --json | jq '.cpu.usage_percent'
+rbtop --json | jq -r '.processes[] | select(.memory_percent > 5) | "\(.pid) \(.name)"'
+```
+
+- Units are part of the names: `_bytes`, `_percent`, `_bytes_per_s`, `_c`, `_s`. Unknown
+  values are `null`. `cpu_percent` of a process is its share of the whole machine,
+  `cpu_percent_of_core` counts one busy core as 100.
+- `--json` lists all processes with their full command lines, `--procs N` limits that.
+- The configuration applies here too: sorting, `disks_filter`, `show_net_disks`,
+  `check_temp`, `show_gpu`, `show_battery`, `net_device`.
+
 ## Configuration
 
 `~/.config/rbtop/rbtop.cfg`, same format as bashtop (`key="value"`). If it doesn't exist

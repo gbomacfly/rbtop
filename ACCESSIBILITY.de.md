@@ -22,12 +22,16 @@ ist eine Selbsteinschätzung anhand des Codes, ein Test mit assistiver Technik s
 - **Weniger Bewegung:** Mit größerem `update_ms` ändert sich die Anzeige seltener,
   `draw_clock=""` entfernt die Uhr, die jede Sekunde umspringt.
 
+- **Reiner Text:** `rbtop --once` gibt alle Werte einmal als Text aus, eine Angabe pro
+  Zeile, ohne Rahmen, Tabellen und Graphen, und beendet sich. Das ist der Weg für
+  Screenreader.
+
 ## Was nicht funktioniert
 
-- **Screenreader:** rbtop zeichnet Teile des Bildschirms an beliebigen Stellen neu und
-  besteht aus Rahmen, Balken und Braille-Graphen. Screenreader lesen das schlecht oder gar
-  nicht vor. Eine reine Textausgabe gibt es nicht. Nimm stattdessen `ps`, `top -b` (Linux)
-  oder `top -l 1` (macOS).
+- **Screenreader in der Oberfläche:** rbtop zeichnet Teile des Bildschirms an beliebigen
+  Stellen neu und besteht aus Rahmen, Balken und Braille-Graphen. Screenreader lesen das
+  schlecht oder gar nicht vor. Die Werte liefert `rbtop --once`. Prozesse beenden oder
+  anhalten geht nur in der Oberfläche, nimm stattdessen `kill`.
 - **Sprache:** Die Oberfläche gibt es nur auf Englisch.
 
 ## Barrieren melden

@@ -6,6 +6,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- `rbtop --once` prints all values once as plain text, one fact per line, for screen
+  readers and logs; `rbtop --json` prints them as JSON for scripts. Both work without a
+  terminal, `--procs N` limits the process list (#15).
 - Option `color_mode` (`auto`, `truecolor`, `256`, `none`). With `auto`, rbtop falls back
   to 256 colours where 24-bit colour is known not to work: in Terminal.app before macOS 26
   and in GNU screen (#14).
