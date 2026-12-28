@@ -1,0 +1,52 @@
+name: Bug report / Fehler melden
+description: Something is wrong or crashes. / Etwas stimmt nicht oder stürzt ab.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: English or German, both are fine. / Deutsch oder Englisch, beides ist in Ordnung.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect? / Was passiert, und was hast du erwartet?
+      description: A screenshot helps with display problems. / Bei Anzeigefehlern hilft ein Screenshot.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Schritte zum Nachstellen
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `rbtop --version` / Ausgabe von `rbtop --version`
+      placeholder: rbtop 0.4.2
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: Installed with / Installiert über
+      options:
+        - Homebrew
+        - .deb
+        - cargo install / cargo binstall
+        - Docker
+        - Release archive / Release-Archiv
+        - Built from source / Selbst gebaut
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Operating system and hardware / Betriebssystem und Hardware
+      placeholder: Debian 13, Ryzen 7 5700G
+    validations:
+      required: true
+  - type: input
+    id: terminal
+    attributes:
+      label: Terminal and size / Terminal und Größe
+      description: Also tmux, screen or SSH if used. / Auch tmux, screen oder SSH, falls genutzt.
+      placeholder: Ghostty, 160x45, tmux

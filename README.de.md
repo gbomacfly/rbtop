@@ -91,6 +91,15 @@ prüfen, z. B.:
 shasum -a 256 -c rbtop-v0.3.4-x86_64-unknown-linux-musl.tar.gz.sha256
 ```
 
+Releases nach 0.4.2 haben zusätzlich einen signierten Herkunftsnachweis. Mit der
+[GitHub CLI](https://cli.github.com) lässt sich prüfen, dass eine Datei wirklich aus der
+CI dieses Repositorys stammt (die Prüfsumme allein erkennt nur einen kaputten Download):
+
+```sh
+gh attestation verify rbtop-v*-x86_64-unknown-linux-musl.tar.gz --repo gbomacfly/rbtop
+gh attestation verify oci://ghcr.io/gbomacfly/rbtop:latest --repo gbomacfly/rbtop
+```
+
 ## Speed
 
 Benchmark vom 29.11.2026: rbtop 0.4.1 gegen bashtop 0.9.25, beide bashtop-Modi
@@ -335,7 +344,7 @@ mit Beispieldaten getestet). Abweichungen bitte als Issue melden.
 ## Mitmachen
 
 Fehler melden, Ideen, Pull Requests: [CONTRIBUTING.de.md](CONTRIBUTING.de.md). Es gilt der
-[Verhaltenskodex](CODE_OF_CONDUCT.de.md). Was rbtop für Barrierefreiheit tut und was fehlt,
+[Verhaltenskodex](docs/CODE_OF_CONDUCT.de.md). Was rbtop für Barrierefreiheit tut und was fehlt,
 steht in [ACCESSIBILITY.de.md](ACCESSIBILITY.de.md).
 
 ## Changelog

@@ -32,7 +32,7 @@ PAGES = {
     "CONTRIBUTING.de.md": ("de/contributing/", "de", "Mitmachen"),
     "ACCESSIBILITY.de.md": ("de/accessibility/", "de", "Barrierefreiheit"),
     "SECURITY.de.md": ("de/security/", "de", "Sicherheit"),
-    "CODE_OF_CONDUCT.de.md": ("de/code-of-conduct/", "de", "Verhaltenskodex"),
+    "docs/CODE_OF_CONDUCT.de.md": ("de/code-of-conduct/", "de", "Verhaltenskodex"),
 }
 # only available in English, but listed in the German menu too
 ENGLISH_ONLY = {"rbtop.1": "Man-Page (englisch)", "CHANGELOG.md": "Changelog (englisch)"}
@@ -53,11 +53,12 @@ def rel(target, page):
     return "./" if up == "." else up + ("/" if target.endswith("/") or not target else "")
 
 
-def link(url, page, used):
+def link(url, src, page, used):
     """Rewrites a repository-relative link for the page it appears on."""
     if re.match(r"[a-z]+:|#", url):
         return url
     path, _, anchor = url.partition("#")
+    path = posixpath.normpath(posixpath.join(posixpath.dirname(src), path))
     if not (ROOT / path).exists():
         sys.exit(f"broken link: {url}")
     if path in PAGES:
@@ -81,7 +82,7 @@ def render_markdown(src, page, used):
             elif t.tag == "h2":
                 toc.append((slug(text), text))
     body = md.renderer.render(tokens, md.options, {})
-    body = re.sub(r'(href|src|srcset)="([^"]+)"', lambda m: f'{m[1]}="{link(html.unescape(m[2]), page, used)}"', body)
+    body = re.sub(r'(href|src|srcset)="([^"]+)"', lambda m: f'{m[1]}="{link(html.unescape(m[2]), src, page, used)}"', body)
     body = ALERT.sub("<blockquote><p>", body)
     body = body.replace("<table>", '<div class="table" tabindex="0"><table>').replace("</table>", "</table></div>")
     body = body.replace("<pre>", '<pre tabindex="0">')
@@ -111,9 +112,8 @@ def main():
         nav = "".join(
             f'<a href="{rel(PAGES[s][0], page)}"{" aria-current=page" if s == src else ""}{" hreflang=en" if lang == "de" and s in ENGLISH_ONLY else ""}>{n}</a>'
             for s, n in menu)
-        other = src.replace(".de.md", ".md") if lang == "de" else src.replace(".md", ".de.md")
-        if other == src or other not in PAGES:
-            other = "README.de.md"
+        twin = page.removeprefix("de/") if lang == "de" else "de/" + page
+        other = next((s for s, p in PAGES.items() if p[0] == twin), "README.de.md")
         ol = "en" if lang == "de" else "de"
         items = "".join(f'<li><a href="#{i}">{html.escape(t)}</a></li>' for i, t in toc)
         full = title if title.startswith("rbtop") else f"{title} – rbtop"

@@ -1,0 +1,43 @@
+name: Hardware report / Hardware-Rückmeldung
+description: You ran rbtop on hardware that is not tested yet, working or not. / rbtop lief auf noch nicht getesteter Hardware, ob mit oder ohne Fehler.
+labels: [needs hardware]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Helpful even when everything is right. The README lists what has not been tested yet.
+        / Hilft auch dann, wenn alles stimmt. Was noch nicht getestet ist, steht im README.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `rbtop --version` / Ausgabe von `rbtop --version`
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Operating system and hardware / Betriebssystem und Hardware
+      description: Model of CPU, GPU or laptop / Modell von CPU, GPU oder Laptop
+    validations:
+      required: true
+  - type: checkboxes
+    id: areas
+    attributes:
+      label: Checked / Geprüft
+      options:
+        - label: Temperatures / Temperaturen
+        - label: GPU
+        - label: Battery / Akku
+        - label: Names of Proxmox containers and VMs / Namen von Proxmox-Containern und -VMs
+        - label: Network mounts / Netzlaufwerke
+        - label: Disk read and write rates / Lese- und Schreibraten der Disks
+  - type: textarea
+    id: result
+    attributes:
+      label: Result / Ergebnis
+      description: >-
+        What is shown, and does it match other tools (`sensors`, `nvidia-smi`, `df`)? A screenshot is ideal.
+        / Was wird angezeigt, und passt es zu anderen Programmen? Am besten mit Screenshot.
+    validations:
+      required: true

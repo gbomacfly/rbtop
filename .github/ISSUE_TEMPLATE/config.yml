@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security problem / Sicherheitslücke
+    url: https://github.com/gbomacfly/rbtop/security/advisories/new
+    about: Please report privately, not as an issue. / Bitte vertraulich melden, nicht als Issue.
+  - name: Question / Frage
+    url: https://github.com/gbomacfly/rbtop/discussions
+    about: Questions and ideas that are not an issue yet. / Fragen und Ideen, die noch kein Issue sind.

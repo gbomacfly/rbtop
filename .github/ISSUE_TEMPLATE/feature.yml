@@ -1,0 +1,17 @@
+name: Idea / Idee
+description: A new function or an improvement. / Eine neue Funktion oder Verbesserung.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you missing, and when? / Was fehlt dir, und wann?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: How could it look? / Wie könnte es aussehen?
+      description: >-
+        Keys stay as in bashtop, and the CPU load must not rise.
+        / Die Tasten bleiben wie in bashtop, und die CPU-Last darf nicht steigen.

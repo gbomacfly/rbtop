@@ -10,8 +10,22 @@ versions follow [Semantic Versioning](https://semver.org/).
   binary and the themes, about 1.5 MB. Built by the release CI.
 - Documentation site on GitHub Pages in English and German, generated from the READMEs,
   the man page and the other documents of the repository.
+- Release files and the container image come with signed build provenance:
+  `gh attestation verify <file> --repo gbomacfly/rbtop` proves that a file was built by
+  the CI of this repository.
 - `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` and `ACCESSIBILITY.md`; these and
   `SECURITY.md` are available in German too.
+- Forms for bug reports, ideas and hardware reports, a template for pull requests.
+
+### Changed
+- Release CI: one job publishes all files after checking them, instead of five jobs
+  uploading to the same release in parallel. Started by hand, the workflow builds and
+  checks the files without publishing.
+- CI also tests on arm64 Linux and with Rust 1.77.
+
+### Fixed
+- `cargo install --locked rbtop` and `cargo build --locked` failed with Rust 1.77, the
+  oldest supported version, because `Cargo.lock` used a format that needs Rust 1.78.
 
 ## [0.4.2] - 2026-12-16
 

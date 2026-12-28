@@ -90,6 +90,15 @@ Every archive and `.deb` comes with a `.sha256` file to check the download, e.g.
 shasum -a 256 -c rbtop-v0.3.4-x86_64-unknown-linux-musl.tar.gz.sha256
 ```
 
+Releases after 0.4.2 also carry signed build provenance. With the
+[GitHub CLI](https://cli.github.com) you can check that a file really was built by the CI
+of this repository (the checksum alone only detects a broken download):
+
+```sh
+gh attestation verify rbtop-v*-x86_64-unknown-linux-musl.tar.gz --repo gbomacfly/rbtop
+gh attestation verify oci://ghcr.io/gbomacfly/rbtop:latest --repo gbomacfly/rbtop
+```
+
 ## Speed
 
 Benchmark from 2026-11-29: rbtop 0.4.1 against bashtop 0.9.25, in both bashtop modes
