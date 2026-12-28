@@ -3,6 +3,15 @@
 All notable changes to rbtop. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Option `color_mode` (`auto`, `truecolor`, `256`, `none`). With `auto`, rbtop falls back
+  to 256 colours where 24-bit colour is known not to work: in Terminal.app before macOS 26
+  and in GNU screen (#14).
+- `NO_COLOR` is respected: no colours, the selection in reverse video, the empty part of
+  meters as dots (#14).
+
 ## [0.5.0] - 2026-12-28
 
 Container image, documentation site and signed releases. rbtop itself behaves as in 0.4.2.

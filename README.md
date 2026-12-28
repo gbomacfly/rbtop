@@ -276,9 +276,9 @@ Notes:
   memory are 0 there.
 - The **network device** at start is the one with the most traffic (usually `en0`);
   switch with `b`/`n` as usual or set it permanently with `net_device`.
-- **Terminal:** rbtop uses 24-bit colour. With iTerm2, Ghostty, WezTerm or kitty
-  everything is fine. If the colours look wrong in macOS Terminal.app, the installed
-  version lacks truecolor support.
+- **Terminal:** iTerm2, Ghostty, WezTerm, kitty and Terminal.app since macOS 26 show
+  24-bit colour. For an older Terminal.app rbtop switches to 256 colours by itself, see
+  [Colours](#colours).
 - Binaries downloaded with a **browser** are marked as "from the internet" by macOS; run
   `xattr -d com.apple.quarantine rbtop` once. Files downloaded with `curl` and the
   Homebrew install are not affected.
@@ -295,7 +295,22 @@ Original options: `color_theme`, `update_ms`, `proc_sorting`, `proc_reversed`,
 prefix), `hires_graphs`.
 
 New: `mem_graphs`, `show_swap`, `show_battery`, `show_gpu`, `show_containers`,
-`show_net_disks`, `net_device`, `mouse`.
+`show_net_disks`, `net_device`, `mouse`, `color_mode`.
+
+### Colours
+
+`color_mode` decides which colours rbtop sends to the terminal:
+
+| Value | Colours |
+|---|---|
+| `auto` (default) | 24-bit; 256 colours in GNU screen and in Terminal.app before macOS 26; none if `NO_COLOR` is set |
+| `truecolor` | 24-bit |
+| `256` | the nearest of the 256 palette colours |
+| `none` | none: the selection is shown in reverse video, meters as `■■■··` |
+
+A fixed value takes precedence over [`NO_COLOR`](https://no-color.org). Over ssh and with
+`sudo` rbtop cannot see which terminal it runs in and uses 24-bit colour. If the colours
+look wrong there, set `color_mode` to `256` in the options menu.
 
 Themes are looked up in `~/.config/rbtop/themes`, the theme folders of
 bashtop/bpytop/btop, `/usr/{local/,}share/{rbtop,bashtop,bpytop,btop}/themes`,

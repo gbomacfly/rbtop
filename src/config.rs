@@ -3,6 +3,7 @@
 use std::path::PathBuf;
 
 pub const SORTINGS: [&str; 8] = ["pid", "program", "arguments", "threads", "user", "memory", "cpu lazy", "cpu responsive"];
+pub const COLOR_MODES: [&str; 4] = ["auto", "truecolor", "256", "none"];
 
 #[derive(Clone)]
 pub struct Config {
@@ -20,6 +21,7 @@ pub struct Config {
     pub disks_filter: String,
     pub hires_graphs: bool,
     // ---- additions (GitHub feature requests)
+    pub color_mode: String,
     pub mem_graphs: bool,
     pub show_swap: bool,
     pub show_battery: bool,
@@ -46,6 +48,7 @@ impl Default for Config {
             proc_per_core: false,
             disks_filter: String::new(),
             hires_graphs: false,
+            color_mode: "auto".into(),
             mem_graphs: false,
             show_swap: true,
             show_battery: true,
@@ -74,6 +77,9 @@ pub struct OptDef {
 fn sortings() -> Vec<String> {
     SORTINGS.iter().map(|s| s.to_string()).collect()
 }
+fn color_modes() -> Vec<String> {
+    COLOR_MODES.iter().map(|s| s.to_string()).collect()
+}
 fn themes() -> Vec<String> {
     crate::theme::available()
 }
@@ -92,6 +98,7 @@ pub const OPTIONS: &[OptDef] = &[
     OptDef { key: "proc_per_core", kind: Kind::Bool, desc: &["Process usage per core.", "If true, one fully used core = 100%."] },
     OptDef { key: "disks_filter", kind: Kind::Str, desc: &["Filter for shown disks.", "Mountpoint names, \"root\" replaces \"/\".", "Separate with space.", "Prefix \"exclude=\" to exclude instead."] },
     OptDef { key: "hires_graphs", kind: Kind::Bool, desc: &["Double horizontal graph resolution", "(two samples per braille cell)."] },
+    OptDef { key: "color_mode", kind: Kind::Choice(color_modes), desc: &["Colors sent to the terminal.", "\"auto\": truecolor, 256 where truecolor", "is known not to work, none if NO_COLOR", "is set. Use \"256\" if colors look wrong,", "e.g. over ssh from an old Terminal.app."] },
     OptDef { key: "mem_graphs", kind: Kind::Bool, desc: &["Show graphs instead of meters", "for memory values.", "(bashtop issue #73)"] },
     OptDef { key: "show_swap", kind: Kind::Bool, desc: &["Show swap (and zram) in mem box.", "(bashtop issue #119)"] },
     OptDef { key: "show_battery", kind: Kind::Bool, desc: &["Show battery status in cpu box", "if a battery is found.", "(bashtop issue #199)"] },
@@ -135,6 +142,7 @@ impl Config {
             "proc_per_core" => self.proc_per_core.to_string(),
             "disks_filter" => self.disks_filter.clone(),
             "hires_graphs" => self.hires_graphs.to_string(),
+            "color_mode" => self.color_mode.clone(),
             "mem_graphs" => self.mem_graphs.to_string(),
             "show_swap" => self.show_swap.to_string(),
             "show_battery" => self.show_battery.to_string(),
@@ -172,6 +180,11 @@ impl Config {
             "proc_per_core" => self.proc_per_core = b(v),
             "disks_filter" => self.disks_filter = v.into(),
             "hires_graphs" => self.hires_graphs = b(v),
+            "color_mode" => {
+                if COLOR_MODES.contains(&v) {
+                    self.color_mode = v.into()
+                }
+            }
             "mem_graphs" => self.mem_graphs = b(v),
             "show_swap" => self.show_swap = b(v),
             "show_battery" => self.show_battery = b(v),

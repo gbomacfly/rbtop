@@ -13,6 +13,49 @@ pub static CONTINUED: AtomicBool = AtomicBool::new(false);
 pub type Color = u32;
 pub const DEFAULT: Color = 0x0100_0000;
 
+/// What the terminal gets: 24-bit colours, the 256-colour palette or no colours.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum ColorMode {
+    True,
+    Palette,
+    Mono,
+}
+
+impl ColorMode {
+    /// `opt` is the option `color_mode`; anything but a fixed mode means auto.
+    /// Auto only leaves 24-bit colours when the environment proves that they
+    /// don't work: ssh and sudo drop COLORTERM, so its absence says nothing.
+    pub fn detect(opt: &str, env: impl Fn(&str) -> Option<String>) -> ColorMode {
+        match opt {
+            "truecolor" => return ColorMode::True,
+            "256" => return ColorMode::Palette,
+            "none" => return ColorMode::Mono,
+            _ => {}
+        }
+        let set = |k: &str| env(k).is_some_and(|v| !v.is_empty());
+        if set("NO_COLOR") {
+            return ColorMode::Mono; // https://no-color.org
+        }
+        if set("TMUX") {
+            return ColorMode::True; // tmux converts for the terminal it runs in
+        }
+        if set("STY") {
+            return ColorMode::Palette; // GNU screen; COLORTERM is that of the terminal around it
+        }
+        if env("COLORTERM").is_some_and(|v| v == "truecolor" || v == "24bit") {
+            return ColorMode::True;
+        }
+        if env("TERM_PROGRAM").is_some_and(|v| v == "Apple_Terminal") {
+            // 24-bit since macOS 26 (build 464); macOS 15 has 455
+            let build = env("TERM_PROGRAM_VERSION").and_then(|v| v.split('.').next().and_then(|n| n.parse::<u32>().ok()));
+            if build.unwrap_or(0) < 460 {
+                return ColorMode::Palette;
+            }
+        }
+        ColorMode::True
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub struct Cell {
     pub ch: char,
@@ -33,12 +76,31 @@ pub struct Screen {
     force: bool,
     out: Vec<u8>,
     pub bg: Color,
+    colors: ColorMode,
+    // Without colours: shown in reverse video / faint. NO_CELL = never.
+    sel_bg: Color,
+    faint: Color,
 }
+
+/// A value no cell ever has as its colour.
+const NO_CELL: Color = u32::MAX;
 
 impl Screen {
     pub fn new(w: u16, h: u16) -> Self {
         let n = w as usize * h as usize;
-        Screen { w, h, cells: vec![Cell::BLANK; n], prev: vec![Cell::BLANK; n], force: true, out: Vec::with_capacity(1 << 16), bg: DEFAULT }
+        Screen { w, h, cells: vec![Cell::BLANK; n], prev: vec![Cell::BLANK; n], force: true, out: Vec::with_capacity(1 << 16), bg: DEFAULT, colors: ColorMode::True, sel_bg: NO_CELL, faint: NO_CELL }
+    }
+
+    /// Set the colour mode and what stands out without colours.
+    pub fn set_colors(&mut self, mode: ColorMode, th: &crate::theme::Theme) {
+        self.colors = mode;
+        self.sel_bg = if th.selected_bg != th.main_bg { th.selected_bg } else { NO_CELL };
+        self.faint = if th.inactive_fg != th.main_fg { th.inactive_fg } else { NO_CELL };
+        self.force = true;
+    }
+
+    pub fn mono(&self) -> bool {
+        self.colors == ColorMode::Mono
     }
 
     pub fn resize(&mut self, w: u16, h: u16) {
@@ -113,7 +175,12 @@ impl Screen {
 
     /// Darken everything (used behind menus/dialogs, like bashtop's pause screen).
     pub fn dim(&mut self, to: Color) {
+        let mono = self.mono();
         for c in self.cells.iter_mut() {
+            if mono {
+                *c = Cell { ch: c.ch, fg: to, bg: DEFAULT, bold: false };
+                continue;
+            }
             if c.fg != DEFAULT {
                 c.fg = darken(c.fg);
             } else {
@@ -139,6 +206,9 @@ impl Screen {
         let mut fg: Option<Color> = None;
         let mut bg: Option<Color> = None;
         let mut bold: Option<bool> = None;
+        let mut attr: Option<(bool, bool, bool)> = None;
+        let palette = self.colors == ColorMode::Palette;
+        let mono = self.colors == ColorMode::Mono;
         let mut buf = [0u8; 4];
         for (i, c) in self.cells.iter().enumerate() {
             if !self.force && self.prev[i] == *c {
@@ -148,21 +218,35 @@ impl Screen {
             if cur != Some((x, y)) {
                 let _ = write!(out, "\x1b[{};{}H", y + 1, x + 1);
             }
-            if bold != Some(c.bold) {
-                if c.bold {
-                    out.extend_from_slice(b"\x1b[1m");
-                } else {
-                    out.extend_from_slice(b"\x1b[22m");
+            if mono {
+                let a = (c.bold, c.fg == self.faint, c.bg == self.sel_bg);
+                if attr != Some(a) {
+                    out.extend_from_slice(b"\x1b[0");
+                    for (on, code) in [(a.0, b";1"), (a.1, b";2"), (a.2, b";7")] {
+                        if on {
+                            out.extend_from_slice(code);
+                        }
+                    }
+                    out.push(b'm');
+                    attr = Some(a);
                 }
-                bold = Some(c.bold);
-            }
-            if fg != Some(c.fg) {
-                sgr(out, c.fg, true);
-                fg = Some(c.fg);
-            }
-            if bg != Some(c.bg) {
-                sgr(out, c.bg, false);
-                bg = Some(c.bg);
+            } else {
+                if bold != Some(c.bold) {
+                    if c.bold {
+                        out.extend_from_slice(b"\x1b[1m");
+                    } else {
+                        out.extend_from_slice(b"\x1b[22m");
+                    }
+                    bold = Some(c.bold);
+                }
+                if fg != Some(c.fg) {
+                    sgr(out, c.fg, true, palette);
+                    fg = Some(c.fg);
+                }
+                if bg != Some(c.bg) {
+                    sgr(out, c.bg, false, palette);
+                    bg = Some(c.bg);
+                }
             }
             out.extend_from_slice(c.ch.encode_utf8(&mut buf).as_bytes());
             cur = if x + 1 < w { Some((x + 1, y)) } else { None };
@@ -174,11 +258,31 @@ impl Screen {
     }
 }
 
-fn sgr(out: &mut Vec<u8>, c: Color, fg: bool) {
+fn sgr(out: &mut Vec<u8>, c: Color, fg: bool, palette: bool) {
     if c == DEFAULT {
         out.extend_from_slice(if fg { b"\x1b[39m" } else { b"\x1b[49m" });
+    } else if palette {
+        let _ = write!(out, "\x1b[{};5;{}m", if fg { 38 } else { 48 }, to_256(c));
     } else {
         let _ = write!(out, "\x1b[{};2;{};{};{}m", if fg { 38 } else { 48 }, (c >> 16) & 0xff, (c >> 8) & 0xff, c & 0xff);
+    }
+}
+
+/// Nearest colour of the 6x6x6 cube (16-231) or the grey ramp (232-255). The
+/// first 16 colours depend on the terminal's own palette and are not used.
+fn to_256(c: Color) -> u8 {
+    const CUBE: [i32; 6] = [0, 95, 135, 175, 215, 255];
+    let step = |v: i32| if v < 48 { 0 } else if v < 115 { 1 } else { (v - 35) / 40 };
+    let (r, g, b) = ((c >> 16 & 0xff) as i32, (c >> 8 & 0xff) as i32, (c & 0xff) as i32);
+    let (ir, ig, ib) = (step(r), step(g), step(b));
+    let dist = |x: i32, y: i32, z: i32| (r - x).pow(2) + (g - y).pow(2) + (b - z).pow(2);
+    let cube = dist(CUBE[ir as usize], CUBE[ig as usize], CUBE[ib as usize]);
+    let ramp = (((r + g + b) / 3 - 3) / 10).clamp(0, 23);
+    let grey = 8 + 10 * ramp;
+    if dist(grey, grey, grey) < cube {
+        (232 + ramp) as u8
+    } else {
+        (16 + 36 * ir + 6 * ig + ib) as u8
     }
 }
 
@@ -577,5 +681,45 @@ mod tests {
             parse(&pend, &mut got, true);
             assert_eq!(got, want, "split at {cut}");
         }
+    }
+
+    #[test]
+    fn palette_is_nearest() {
+        for (c, n) in [(0x000000, 16), (0xffffff, 231), (0xff0000, 196), (0x101010, 233), (0x303030, 236), (0xcccccc, 252), (0x5f87af, 67)] {
+            assert_eq!(to_256(c), n, "{c:06x}");
+        }
+        // against a full search over the palette
+        let rgb = |n: i32| {
+            if n >= 232 {
+                return [8 + 10 * (n - 232); 3];
+            }
+            let l = |i: i32| if i == 0 { 0 } else { 55 + 40 * i };
+            [l((n - 16) / 36), l((n - 16) / 6 % 6), l((n - 16) % 6)]
+        };
+        let dist = |c: Color, n: i32| {
+            let p = rgb(n);
+            (0..3).map(|i| ((c >> (16 - 8 * i) & 0xff) as i32 - p[i as usize]).pow(2)).sum::<i32>()
+        };
+        for c in (0..0x1000000u32).step_by(4999) {
+            let best = (16..256).map(|n| dist(c, n)).min().unwrap();
+            assert_eq!(dist(c, to_256(c) as i32), best, "{c:06x}");
+        }
+    }
+
+    #[test]
+    fn color_mode_detection() {
+        use ColorMode::*;
+        let d = |opt: &str, env: &[(&str, &str)]| ColorMode::detect(opt, |k| env.iter().find(|e| e.0 == k).map(|e| e.1.to_string()));
+        assert_eq!(d("auto", &[]), True);
+        assert_eq!(d("auto", &[("TERM", "xterm-256color")]), True); // ssh, sudo
+        assert_eq!(d("auto", &[("NO_COLOR", "1"), ("COLORTERM", "truecolor")]), Mono);
+        assert_eq!(d("auto", &[("NO_COLOR", "")]), True);
+        assert_eq!(d("truecolor", &[("NO_COLOR", "1")]), True);
+        assert_eq!(d("256", &[("NO_COLOR", "1")]), Palette);
+        assert_eq!(d("none", &[]), Mono);
+        let apple = |v| d("auto", &[("TERM_PROGRAM", "Apple_Terminal"), ("TERM_PROGRAM_VERSION", v)]);
+        assert_eq!((apple("455.1"), apple("464"), apple("470.2"), apple("")), (Palette, True, True, Palette));
+        assert_eq!(d("auto", &[("STY", "1.pts"), ("COLORTERM", "truecolor")]), Palette);
+        assert_eq!(d("auto", &[("TMUX", "/tmp/x"), ("TERM_PROGRAM", "Apple_Terminal")]), True);
     }
 }

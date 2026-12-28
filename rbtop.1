@@ -110,8 +110,25 @@ Options beyond bashtop:
 .BR show_containers ,
 .BR show_net_disks ,
 .BR net_device ,
-.BR mouse .
+.BR mouse ,
+.BR color_mode .
 Each option is described in the options menu.
+.PP
+.B color_mode
+is
+.B auto
+(default),
+.BR truecolor ,
+.B 256
+or
+.BR none .
+With
+.B auto
+rbtop sends 24-bit colors, 256 colors in GNU screen and in the macOS
+Terminal.app before macOS 26, and none if
+.B NO_COLOR
+is set. If the colors look wrong, for example over ssh, set it to
+.BR 256 .
 .SH FILES
 .TP
 .I $XDG_CONFIG_HOME/rbtop/rbtop.cfg
@@ -136,9 +153,17 @@ btop are found in their usual places too.
 .B XDG_CONFIG_HOME
 Base directory of the configuration (default \fI~/.config\fR).
 .TP
-.B TERM
-rbtop needs a terminal with true color (24-bit) and UTF-8; most current
-terminal emulators have both.
+.B NO_COLOR
+If set and not empty, no colors are used, unless
+.B color_mode
+has a fixed value.
+.TP
+.BR COLORTERM ", " TERM_PROGRAM ", " TERM_PROGRAM_VERSION ", " STY ", " TMUX
+Used by
+.B color_mode=auto
+to detect terminals without 24-bit colors.
+.PP
+rbtop needs a terminal with UTF-8.
 .SH NOTES
 Sending signals to processes of other users needs root. Some values need
 root as well: temperatures on some systems, the I/O of other users' processes

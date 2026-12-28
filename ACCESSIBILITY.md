@@ -14,6 +14,9 @@ is a self-assessment from the code; there has been no test with assistive techno
 - **Contrast and colours:** 13 bundled themes, among them `greyscale`, and the light
   themes `whiteout` and `flat-remix-light`. Any bashtop, bpytop or btop theme works, so
   you can write one with the contrast you need.
+- **Without colours:** with `NO_COLOR` set, or the option `color_mode="none"`, rbtop sends
+  no colours and uses those of the terminal. The selection is shown in reverse video, the
+  empty part of a meter as dots.
 - **Text size** is up to the terminal. rbtop needs at least 80×24 characters, which limits
   how far you can enlarge the text on a small screen.
 - **Less movement:** a longer `update_ms` makes the display change less often, and
@@ -24,8 +27,6 @@ is a self-assessment from the code; there has been no test with assistive techno
 - **Screen readers:** rbtop redraws parts of the screen at arbitrary positions, and draws
   boxes, bars and braille graphs. Screen readers read that poorly or not at all. There is
   no plain text output. Use `ps`, `top -b` (Linux) or `top -l 1` (macOS) instead.
-- **Terminal colours:** rbtop always uses 24-bit colours from its theme. It ignores
-  `NO_COLOR` and the palette of the terminal.
 - **Language:** the interface is English only.
 
 ## Reporting barriers

@@ -129,12 +129,13 @@ where
 
 pub fn meter(s: &mut Screen, x: i32, y: i32, w: i32, v: f32, grad: &Gradient, empty: Color) {
     let filled = ((v.clamp(0.0, 100.0) / 100.0) * w as f32).round() as i32;
+    let rest = if s.mono() { '·' } else { '■' };
     for i in 0..w {
         if i < filled {
             let pos = ((i + 1) * 100 / w.max(1)).clamp(0, 100) as usize;
             s.set(x + i, y, '■', grad[pos], false);
         } else {
-            s.set(x + i, y, '■', empty, false);
+            s.set(x + i, y, rest, empty, false);
         }
     }
 }

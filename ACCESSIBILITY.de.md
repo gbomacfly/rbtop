@@ -14,6 +14,9 @@ ist eine Selbsteinschätzung anhand des Codes, ein Test mit assistiver Technik s
 - **Kontrast und Farben:** 13 Themes sind dabei, darunter `greyscale` und die hellen Themes
   `whiteout` und `flat-remix-light`. Jedes Theme für bashtop, bpytop oder btop
   funktioniert, du kannst also eines mit dem nötigen Kontrast schreiben.
+- **Ohne Farben:** Mit gesetztem `NO_COLOR` oder der Option `color_mode="none"` schickt
+  rbtop keine Farben und nutzt die des Terminals. Die Auswahl erscheint invertiert, der
+  leere Teil eines Balkens als Punkte.
 - **Die Schriftgröße** bestimmt das Terminal. rbtop braucht mindestens 80×24 Zeichen, das
   begrenzt die Vergrößerung auf kleinen Bildschirmen.
 - **Weniger Bewegung:** Mit größerem `update_ms` ändert sich die Anzeige seltener,
@@ -25,8 +28,6 @@ ist eine Selbsteinschätzung anhand des Codes, ein Test mit assistiver Technik s
   besteht aus Rahmen, Balken und Braille-Graphen. Screenreader lesen das schlecht oder gar
   nicht vor. Eine reine Textausgabe gibt es nicht. Nimm stattdessen `ps`, `top -b` (Linux)
   oder `top -l 1` (macOS).
-- **Terminalfarben:** rbtop nutzt immer 24-Bit-Farben aus dem Theme. `NO_COLOR` und die
-  Farbpalette des Terminals werden ignoriert.
 - **Sprache:** Die Oberfläche gibt es nur auf Englisch.
 
 ## Barrieren melden

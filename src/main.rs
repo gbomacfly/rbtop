@@ -168,11 +168,17 @@ impl App {
             status: None,
             cfg,
         };
+        a.set_colors();
         // Prime process cpu deltas so the first screen already has values.
         a.procs.collect(a.cpu.threads, a.mem.total, a.cfg.proc_per_core, a.cfg.show_containers);
         std::thread::sleep(Duration::from_millis(100));
         a.collect();
         a
+    }
+
+    fn set_colors(&mut self) {
+        let mode = term::ColorMode::detect(&self.cfg.color_mode, |k| std::env::var(k).ok());
+        self.scr.set_colors(mode, &self.th);
     }
 
     fn collect(&mut self) {
@@ -997,7 +1003,7 @@ impl App {
             s.text(cx, y, &pad(&p.pid.to_string(), pid_w as usize), fg, selected);
             cx += pid_w;
             let name = if tree { format!("{}{}", row.prefix, p.name) } else { p.name.clone() };
-            let ncol = if stopped && !selected { inactive.max(0x707070) } else { fg };
+            let ncol = if stopped && !selected { if s.mono() { inactive } else { inactive.max(0x707070) } } else { fg };
             s.text(cx, y, &pad(&name, (prog_w - 1).max(0) as usize), ncol, selected || !self.cfg.proc_gradient && !tree);
             cx += prog_w;
             if args_w > 0 {
@@ -1354,7 +1360,11 @@ impl App {
 
     fn apply_config(&mut self, key: &str) {
         match key {
-            "color_theme" => self.th = Theme::load(&self.cfg.color_theme),
+            "color_theme" => {
+                self.th = Theme::load(&self.cfg.color_theme);
+                self.set_colors();
+            }
+            "color_mode" => self.set_colors(),
             "disks_filter" => self.disks.set_filter(&self.cfg.disks_filter),
             "show_net_disks" => self.disks.set_show_net(self.cfg.show_net_disks),
             "custom_cpu_name" => {
