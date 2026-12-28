@@ -402,17 +402,29 @@ impl App {
         if gpus.is_empty() {
             graph_dq(s, gx, r.y + 1 + ha, gw, hb, &self.cpu.hist[0], &th.cpu, true, hires);
         } else {
-            let label_c = th.inactive_fg.max(0x505050);
+            // ├─┤GPU0├──────┬─┤GPU1├────── between the two graphs
+            let dy = r.y + 1 + ha;
+            s.set(r.x, dy, '├', cbox, false);
+            for x in gx..gx + gw {
+                s.set(x, dy, '─', th.div_line, false);
+            }
             let n = gpus.len() as i32;
             for (i, h) in gpus.iter().enumerate() {
-                // one blank column between two GPUs, the last one ends below the cpu graph
                 let (a, b) = (gw * i as i32 / n, gw * (i as i32 + 1) / n);
+                // every GPU but the last has a line to its right
                 let w = if i as i32 + 1 < n { b - a - 1 } else { b - a };
-                graph_dq(s, gx + a, r.y + 1 + ha, w, hb, h, &th.cpu, true, hires);
+                graph_dq(s, gx + a, dy + 1, w, hb - 1, h, &th.cpu, true, hires);
+                if w < b - a {
+                    s.set(gx + a + w, dy, '┬', th.div_line, false);
+                    for y in dy + 1..dy + hb {
+                        s.set(gx + a + w, y, '│', th.div_line, false);
+                    }
+                }
                 let label = if n > 1 { format!("GPU{i}") } else { "GPU".to_string() };
-                s.text_max(gx + a, r.y + gh, &label, w.max(0) as usize, label_c, false);
+                if w >= label.len() as i32 + 3 {
+                    tag(s, gx + a + 1, dy, th.div_line, &[(&label, th.title, true)]);
+                }
             }
-            s.text_max(gx, r.y + 1, "CPU", gw.max(0) as usize, label_c, false);
         }
 
         // inner box
