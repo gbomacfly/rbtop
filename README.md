@@ -60,7 +60,7 @@ With [cargo-binstall](https://github.com/cargo-bins/cargo-binstall) installed,
 `cargo binstall rbtop` fetches the prebuilt binary from the releases page instead,
 without compiling.
 
-**Docker** (Linux hosts, amd64 and arm64, images from the release after 0.4.2 on):
+**Docker** (Linux hosts, amd64 and arm64, since 0.5.0):
 
 ```sh
 docker run --rm -it --pid=host --network=host \
@@ -90,7 +90,7 @@ Every archive and `.deb` comes with a `.sha256` file to check the download, e.g.
 shasum -a 256 -c rbtop-v0.3.4-x86_64-unknown-linux-musl.tar.gz.sha256
 ```
 
-Releases after 0.4.2 also carry signed build provenance. With the
+Since 0.5.0 the releases also carry signed build provenance. With the
 [GitHub CLI](https://cli.github.com) you can check that a file really was built by the CI
 of this repository (the checksum alone only detects a broken download):
 

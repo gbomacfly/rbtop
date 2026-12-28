@@ -1,12 +1,12 @@
 [package]
 name = "rbtop"
-version = "0.4.2"
+version = "0.5.0"
 edition = "2021"
 rust-version = "1.77"
 description = "bashtop rewritten in Rust: fast terminal resource monitor"
 license = "Apache-2.0"
 repository = "https://github.com/gbomacfly/rbtop"
-homepage = "https://github.com/gbomacfly/rbtop"
+homepage = "https://gbomacfly.github.io/rbtop/"
 readme = "README.md"
 keywords = ["bashtop", "top", "monitor", "tui", "system"]
 categories = ["command-line-utilities"]

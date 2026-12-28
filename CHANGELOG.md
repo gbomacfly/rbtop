@@ -3,7 +3,9 @@
 All notable changes to rbtop. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.5.0] - 2026-12-28
+
+Container image, documentation site and signed releases. rbtop itself behaves as in 0.4.2.
 
 ### Added
 - Container image `ghcr.io/gbomacfly/rbtop` for amd64 and arm64: the static release
@@ -230,6 +232,7 @@ Security and robustness fixes from a full code audit.
   config and theme format, plus the feasible feature requests from the bashtop
   issue tracker (#17, #26/#221, #48, #63, #73, #97, #119, #185, #199).
 
+[0.5.0]: https://github.com/gbomacfly/rbtop/compare/v0.4.2...v0.5.0
 [0.4.2]: https://github.com/gbomacfly/rbtop/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/gbomacfly/rbtop/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/gbomacfly/rbtop/compare/v0.3.4...v0.4.0

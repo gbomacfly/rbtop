@@ -60,7 +60,7 @@ Wer [cargo-binstall](https://github.com/cargo-bins/cargo-binstall) installiert h
 bekommt mit `cargo binstall rbtop` stattdessen das fertige Binary von der
 Release-Seite, ohne Kompilieren.
 
-**Docker** (Linux-Hosts, amd64 und arm64, Images ab dem Release nach 0.4.2):
+**Docker** (Linux-Hosts, amd64 und arm64, seit 0.5.0):
 
 ```sh
 docker run --rm -it --pid=host --network=host \
@@ -91,7 +91,7 @@ prüfen, z. B.:
 shasum -a 256 -c rbtop-v0.3.4-x86_64-unknown-linux-musl.tar.gz.sha256
 ```
 
-Releases nach 0.4.2 haben zusätzlich einen signierten Herkunftsnachweis. Mit der
+Seit 0.5.0 haben die Releases zusätzlich einen signierten Herkunftsnachweis. Mit der
 [GitHub CLI](https://cli.github.com) lässt sich prüfen, dass eine Datei wirklich aus der
 CI dieses Repositorys stammt (die Prüfsumme allein erkennt nur einen kaputten Download):
 
