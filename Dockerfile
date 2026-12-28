@@ -1,5 +1,5 @@
 # rbtop as a container image: the static release binary, nothing else.
-#   docker build -t rbtop --build-arg VERSION=0.5.0 .
+#   docker build -t rbtop --build-arg VERSION=0.6.0 .
 # The first stage always runs on the build machine and only downloads and checks
 # the archive, so arm64 images need no emulation.
 FROM --platform=$BUILDPLATFORM alpine:3@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS fetch
