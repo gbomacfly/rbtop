@@ -366,9 +366,6 @@ pub fn read_state(pid: i32) -> Option<char> {
     platform::read_state(pid)
 }
 
-/// PID 0 (macOS kernel_task; kill(0, ..) would hit rbtop's own process group)
-/// and PID 1 (init/systemd/launchd, killing it takes the system down) are
-/// never signalled, and neither are negative pids (process groups).
 pub fn state_name(state: char) -> &'static str {
     match state {
         'R' => "Running",
@@ -383,12 +380,25 @@ pub fn state_name(state: char) -> &'static str {
     }
 }
 
+/// PID 0 (macOS kernel_task; kill(0, ..) would hit rbtop's own process group)
+/// and PID 1 (init/systemd/launchd, killing it takes the system down) are
+/// never signalled, and neither are negative pids (process groups).
 pub fn signal_allowed(pid: i32) -> bool {
     pid > 1
 }
 
+/// For tests/ui.rs: with RBTOP_TEST_SIGNALS set, only processes of that process
+/// group get signals, and none at all if it is not a number. It can only
+/// forbid signals, never allow more.
+fn test_guard(pid: i32) -> bool {
+    match std::env::var_os("RBTOP_TEST_SIGNALS") {
+        None => true,
+        Some(v) => v.to_str().and_then(|v| v.parse::<i32>().ok()).is_some_and(|g| g > 1 && unsafe { libc::getpgid(pid) } == g),
+    }
+}
+
 pub fn send_signal(pid: i32, sig: i32) -> Result<(), String> {
-    if !signal_allowed(pid) {
+    if !signal_allowed(pid) || !test_guard(pid) {
         return Err(format!("refused for pid {pid}"));
     }
     let r = unsafe { libc::kill(pid, sig) };

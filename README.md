@@ -353,9 +353,10 @@ bashtop/bpytop/btop, `/usr/{local/,}share/{rbtop,bashtop,bpytop,btop}/themes`,
 
 ## Tested / not tested
 
-Tested in a real PTY: all keys, mouse, resize, 80×24 and the "Terminal size too small"
-message, layout with 2–128 threads, filter, tree, detailed view, signals including
-stop/continue, options, themes, saving the config. Unit tests for the key parser
+Tested automatically in a real PTY, for every change on Linux and macOS: keys, mouse,
+resizing down to the "Terminal size too small" message, filter, tree, detailed view,
+signals including stop/continue, options, both languages, saving the config and random
+input. By hand: the layout with 2–128 threads and the themes. Unit tests for the key parser
 (including sequences split across reads), cgroup → container detection, theme parser,
 disk names and mount filter, CPU model names, the macOS command line, splitting program
 and arguments, cleaning names for display, the protection of pid 0/1, process start

@@ -27,10 +27,15 @@ For anything larger, open an issue first. Then:
 
 ```sh
 cargo test --release
-cargo clippy --release -- -D warnings
+cargo clippy --release --all-targets -- -D warnings
 ```
 
-The CI runs both on Linux and macOS. In addition:
+The CI runs both on Linux and macOS. `tests/ui.rs` starts rbtop in a pseudo terminal,
+presses keys and reads the screen; it signals only processes that it started itself. For
+new keys or dialogs, add a test there. The test with random input prints its seed when it
+fails, `RBTOP_UI_SEED=<seed> cargo test --release random_input` repeats it.
+
+In addition:
 
 - **Speed is the point.** Changes to collecting or drawing must not raise the CPU load.
   `rbtop -d` shows the timings, `bench/bench.py` measures the whole program.

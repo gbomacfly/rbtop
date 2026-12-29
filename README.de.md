@@ -355,9 +355,10 @@ bashtop/bpytop/btop, `/usr/{local/,}share/{rbtop,bashtop,bpytop,btop}/themes`,
 
 ## Getestet / nicht getestet
 
-Getestet in einem echten PTY: alle Tasten, Maus, Resize, 80×24 und die
-„Terminal size too small“-Meldung, Layout mit 2–128 Threads, Filter, Baum,
-Detailansicht, Signale inkl. Stop/Continue, Optionen, Themes, Config-Speicherung.
+Automatisch getestet in einem echten PTY, bei jeder Änderung unter Linux und macOS: Tasten,
+Maus, Größenänderung bis zur Meldung „Das Terminal ist zu klein“, Filter, Baum,
+Detailansicht, Signale inkl. Stop/Continue, Optionen, beide Sprachen, Config-Speicherung
+und Zufallseingaben. Von Hand: das Layout mit 2–128 Threads und die Themes.
 Unit-Tests für Tastatur-Parser (auch über mehrere Lesevorgänge zerteilte Sequenzen),
 cgroup→Container-Erkennung, Theme-Parser, Disk-Namen und Mount-Filter,
 CPU-Modellnamen, die macOS-Kommandozeilen, die Trennung von Programm und Argumenten,

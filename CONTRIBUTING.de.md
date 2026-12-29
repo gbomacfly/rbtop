@@ -28,10 +28,16 @@ Bei größeren Änderungen bitte zuerst ein Issue öffnen. Danach:
 
 ```sh
 cargo test --release
-cargo clippy --release -- -D warnings
+cargo clippy --release --all-targets -- -D warnings
 ```
 
-Die CI führt beides unter Linux und macOS aus. Außerdem gilt:
+Die CI führt beides unter Linux und macOS aus. `tests/ui.rs` startet rbtop in einem
+Pseudo-Terminal, drückt Tasten und liest den Bildschirm; Signale bekommen dabei nur
+Prozesse, die der Test selbst gestartet hat. Für neue Tasten oder Dialoge dort bitte einen
+Test ergänzen. Der Test mit Zufallseingaben gibt seinen Startwert aus, wenn er
+fehlschlägt, `RBTOP_UI_SEED=<Wert> cargo test --release random_input` wiederholt ihn.
+
+Außerdem gilt:
 
 - **Speed ist der Zweck.** Änderungen am Sammeln oder Zeichnen dürfen die CPU-Last nicht
   erhöhen. `rbtop -d` zeigt die Zeiten, `bench/bench.py` misst das ganze Programm.

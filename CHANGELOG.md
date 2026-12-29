@@ -9,6 +9,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 - The container image is on Docker Hub too: `docker run … gbomacfly/rbtop`. It is an exact
   copy of the one on ghcr.io, with the same digest.
 
+### Changed
+- The CI tests the interface on Linux and macOS: keys, mouse, dialogs, signals, resizing
+  and random input in a pseudo terminal (#19).
+
 ## [0.6.0] - 2026-12-28
 
 German interface, GPU load over time, text and JSON output, and colours that work in more
