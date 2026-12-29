@@ -64,7 +64,7 @@ Release-Seite, ohne Kompilieren.
 **Docker** (Linux-Hosts, amd64 und arm64, seit 0.5.0):
 
 ```sh
-docker run --rm -it --pid=host --network=host \
+docker run --rm -it --pid=host --network=host -e LANG \
   -v /:/host:ro -v /etc/passwd:/etc/passwd:ro \
   -v /var/lib/docker/containers:/var/lib/docker/containers:ro \
   -v rbtop-config:/root/.config/rbtop \
@@ -77,10 +77,11 @@ Dasselbe Image liegt auf [Docker Hub](https://hub.docker.com/r/gbomacfly/rbtop) 
 Praktisch, um einen Host anzusehen, ohne etwas zu installieren. `--pid=host` zeigt die
 Prozesse des Hosts statt nur rbtop selbst, `--network=host` seine Netzwerkgeräte. Die
 Mounts liefern der Reihe nach Disks, Benutzernamen, Docker-Container-Namen und behalten
-die Einstellungen; jeder davon darf fehlen. Das Wurzelverzeichnis des Hosts heißt in der
-Disk-Box `host`. Signale erreichen damit auch Host-Prozesse, auf Hosts mit AppArmor
-braucht das unter Umständen zusätzlich `--security-opt apparmor=unconfined`. Unter macOS
-zeigt Docker nur seine Linux-VM, nimm dort Homebrew.
+die Einstellungen; jeder davon darf fehlen. `-e LANG` gibt die Sprache weiter. Das
+Wurzelverzeichnis des Hosts heißt in der Disk-Box `host`. Signale erreichen damit auch
+Host-Prozesse, auf Hosts mit AppArmor braucht das unter Umständen zusätzlich
+`--security-opt apparmor=unconfined`. Unter macOS zeigt Docker nur seine Linux-VM, nimm
+dort Homebrew.
 
 **Release-Archive** zu jedem Tag `v*` auf der [Release-Seite](https://github.com/gbomacfly/rbtop/releases):
 

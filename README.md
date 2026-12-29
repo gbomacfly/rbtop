@@ -64,7 +64,7 @@ without compiling.
 **Docker** (Linux hosts, amd64 and arm64, since 0.5.0):
 
 ```sh
-docker run --rm -it --pid=host --network=host \
+docker run --rm -it --pid=host --network=host -e LANG \
   -v /:/host:ro -v /etc/passwd:/etc/passwd:ro \
   -v /var/lib/docker/containers:/var/lib/docker/containers:ro \
   -v rbtop-config:/root/.config/rbtop \
@@ -76,11 +76,11 @@ The same image is on [Docker Hub](https://hub.docker.com/r/gbomacfly/rbtop) as
 
 Handy to look at a host without installing anything. `--pid=host` shows the processes of
 the host instead of only rbtop itself, `--network=host` its network devices. The mounts
-provide, in this order, disks, user names, Docker container names, and keep the settings;
-each of them is optional. The host's root directory is called `host` in the disks box.
-Signals reach host processes this way too; hosts with AppArmor may additionally need
-`--security-opt apparmor=unconfined`. On macOS Docker only shows its Linux VM, use
-Homebrew there.
+provide, in this order, disks, user names, Docker container names, and keep the
+settings; each of them is optional. `-e LANG` passes on the language. The host's root
+directory is called `host` in the disks box. Signals reach host processes this way too;
+hosts with AppArmor may additionally need `--security-opt apparmor=unconfined`. On macOS
+Docker only shows its Linux VM, use Homebrew there.
 
 **Release archives** for every `v*` tag on the [releases page](https://github.com/gbomacfly/rbtop/releases):
 
