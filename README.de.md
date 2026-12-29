@@ -225,7 +225,7 @@ alle seine Nachfahren (Wunsch aus #185, z. B. Blender-Renderjobs pausieren).
 | #48 | zenpower/k10temp-Temperaturen | ✅ hwmon: coretemp (pro Kern), k10temp (Tdie/Tctl), zenpower, cpu_thermal (ARM), acpitz/x86_pkg_temp als Fallback |
 | #63 | Netzwerk-Summen zurücksetzen | ✅ Taste `z` |
 | #73 | Graphen statt Balken für Speicher | ✅ Option `mem_graphs` |
-| #97 | Docker-Container-Infos | ✅ Container pro Prozess erkannt: Docker (inkl. Name), Podman, **Proxmox-LXC (`CT 101 (hostname)`) und -VMs (`VM 105 (name)`)**, libvirt, k8s; in der Detailansicht und im Filter suchbar |
+| #97 | Docker-Container-Infos | ✅ Container pro Prozess erkannt: Docker (inkl. Name), Podman, **Proxmox-LXC (`CT 101 (hostname)`) und -VMs (`VM 105 (name)`), Namen als root**, libvirt, k8s; in der Detailansicht und im Filter suchbar |
 | #119 | zram-Infos | ✅ zram-Geräte mit Original → komprimiert und Ratio in der Mem-Box |
 | #185 | SIGSTOP/SIGCONT, auch für Kindprozesse | ✅ Taste `p`, Option „+Tree“ |
 | #199 | Akkustand | ✅ in der CPU-Box-Titelleiste mit Lade-/Entladesymbol |
@@ -371,6 +371,9 @@ Auf echten Systemen geprüft:
 
 - **Linux:** Debian-12-VM unter Proxmox mit ~1150 Prozessen und Docker; die
   Container-Namen (`docker:arr_sonarr`) werden korrekt aufgelöst.
+- **Proxmox VE:** die Namen von 9 LXC-Containern und 3 VMs (`CT 101 (hostname)`,
+  `VM 105 (name)`), als root auf dem Host. Die CPU-Temperatur eines AMD-Prozessors
+  (`k10temp`) stimmt mit dem Sensor überein.
 - **macOS:** Mac mini M4: CPU, Speicher, Prozesse, Netz, Disks, Disk-I/O,
   CPU-Temperatur (SMC), GPU-Last und -Temperatur. Dass ein Desktop-Mac keinen Akku
   anzeigt, ist ebenfalls geprüft.
@@ -386,11 +389,9 @@ Auf echten Systemen geprüft:
 - **Pakete:** `brew install gbomacfly/tap/rbtop` auf dem Mac mini M4; das `.deb` für
   amd64 (unter Debian installiert und wieder entfernt) und arm64 (auf aarch64-Linux).
 
-**Noch nicht auf echter Hardware getestet:** Linux-Temperatursensoren und GPU (AMD
+**Noch nicht auf echter Hardware getestet:** Linux-Temperatursensoren außer `k10temp`, GPU (AMD
 über sysfs, NVIDIA über `nvidia-smi`), die Akku-Anzeige auf Laptops (Linux und MacBook),
-Intel-Macs und die Proxmox-Namensauflösung für CTs und VMs (der cgroup-Parser ist per
-Unit-Test abgedeckt; die Namen kommen aus `/etc/pve/{lxc,qemu-server}/*.conf` und
-brauchen root) sowie NFS-Mounts an einem echten Server (der NFS-Raten-Parser ist nur
+Intel-Macs sowie NFS-Mounts an einem echten Server (der NFS-Raten-Parser ist nur
 mit Beispieldaten getestet). Abweichungen bitte als Issue melden.
 
 ## Mitmachen

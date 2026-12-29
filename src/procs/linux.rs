@@ -147,7 +147,13 @@ impl super::Procs {
         if !read_to(&format!("/proc/{pid}/cgroup"), &mut s) {
             return None;
         }
-        match parse_cgroup(&s)? {
+        let ct = parse_cgroup(&s)?;
+        // Docker inside a Proxmox container: its names are not on this host
+        if let (Ct::Docker(id) | Ct::Podman(id), Some(lxc)) = (&ct, lxc_id(&s)) {
+            let kind = if matches!(ct, Ct::Docker(_)) { "docker" } else { "podman" };
+            return Some(format!("{} {kind}:{}", self.pve_name("lxc", &lxc, "hostname:", "CT"), &id[..12]));
+        }
+        match ct {
             Ct::Docker(id) => Some(self.docker_name(&id)),
             Ct::Podman(id) => Some(format!("podman:{}", &id[..12])),
             Ct::Lxc(id) => Some(self.pve_name("lxc", &id, "hostname:", "CT")),
@@ -199,6 +205,16 @@ pub enum Ct {
     Other(&'static str),
 }
 
+/// Proxmox / LXC: /lxc/101/... or /lxc.payload.101/...
+fn lxc_id(s: &str) -> Option<String> {
+    s.lines().find_map(|l| {
+        let path = l.splitn(3, ':').nth(2)?;
+        let rest = ["/lxc.payload.", "/lxc/"].iter().find_map(|pre| path.split_once(pre))?.1;
+        let id = rest.split('/').next()?;
+        (!id.is_empty()).then(|| id.to_string())
+    })
+}
+
 /// Map a /proc/<pid>/cgroup file to a container (issue #97).
 pub fn parse_cgroup(s: &str) -> Option<Ct> {
     let hexid = |t: &str| -> Option<String> {
@@ -219,14 +235,8 @@ pub fn parse_cgroup(s: &str) -> Option<Ct> {
                 return Some(Ct::Podman(id));
             }
         }
-        // Proxmox / LXC: /lxc/101/... or /lxc.payload.101/...
-        for pre in ["/lxc.payload.", "/lxc/"] {
-            if let Some(i) = path.find(pre) {
-                let id: String = path[i + pre.len()..].chars().take_while(|c| *c != '/').collect();
-                if !id.is_empty() {
-                    return Some(Ct::Lxc(id));
-                }
-            }
+        if let Some(id) = lxc_id(line) {
+            return Some(Ct::Lxc(id));
         }
         if let Some(i) = path.find("qemu.slice/") {
             let id: String = path[i + 11..].chars().take_while(|c| c.is_ascii_digit()).collect();
@@ -258,6 +268,11 @@ mod tests {
         assert_eq!(parse_cgroup("0::/qemu.slice/105.scope\n"), Some(Ct::Qemu("105".into())));
         assert_eq!(parse_cgroup("0::/user.slice/user-1000.slice/session-3.scope\n"), None);
         assert_eq!(parse_cgroup("0::/init.scope\n"), None);
+        // Docker inside a Proxmox container
+        let nested = format!("0::/lxc/425/ns/system.slice/docker-{ID}.scope\n");
+        assert_eq!(parse_cgroup(&nested), Some(Ct::Docker(ID.into())));
+        assert_eq!(lxc_id(&nested).as_deref(), Some("425"));
+        assert_eq!(lxc_id(&format!("0::/system.slice/docker-{ID}.scope\n")), None);
     }
 }
 

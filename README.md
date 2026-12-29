@@ -224,7 +224,7 @@ all of its descendants (requested in #185, e.g. to pause Blender render jobs).
 | #48 | zenpower/k10temp temperatures | ✅ hwmon: coretemp (per core), k10temp (Tdie/Tctl), zenpower, cpu_thermal (ARM), acpitz/x86_pkg_temp as fallback |
 | #63 | Reset network totals | ✅ key `z` |
 | #73 | Graphs instead of meters for memory | ✅ option `mem_graphs` |
-| #97 | Docker container info | ✅ container detected per process: Docker (incl. name), Podman, **Proxmox LXC (`CT 101 (hostname)`) and VMs (`VM 105 (name)`)**, libvirt, k8s; shown in the detailed view and searchable with the filter |
+| #97 | Docker container info | ✅ container detected per process: Docker (incl. name), Podman, **Proxmox LXC (`CT 101 (hostname)`) and VMs (`VM 105 (name)`), names as root**, libvirt, k8s; shown in the detailed view and searchable with the filter |
 | #119 | zram info | ✅ zram devices with original → compressed size and ratio in the mem box |
 | #185 | SIGSTOP/SIGCONT, also for child processes | ✅ key `p`, "+Tree" option |
 | #199 | Battery level | ✅ in the CPU box title bar with charge/discharge symbol |
@@ -367,6 +367,9 @@ Checked on real systems:
 
 - **Linux:** Debian 12 VM on Proxmox with ~1150 processes and Docker; container names
   (`docker:arr_sonarr`) are resolved correctly.
+- **Proxmox VE:** names of 9 LXC containers and 3 VMs (`CT 101 (hostname)`,
+  `VM 105 (name)`), as root on the host. The CPU temperature of an AMD processor
+  (`k10temp`) matches the sensor.
 - **macOS:** Mac mini M4: CPU, memory, processes, network, disks, disk I/O, CPU
   temperature (SMC), GPU load and temperature. That a desktop Mac shows no battery is
   checked too.
@@ -382,10 +385,8 @@ Checked on real systems:
 - **Packages:** `brew install gbomacfly/tap/rbtop` on the Mac mini M4; the `.deb` for
   amd64 (installed and removed on Debian) and arm64 (on aarch64 Linux).
 
-**Not yet tested on real hardware:** Linux temperature sensors and GPU (AMD via sysfs,
-NVIDIA via `nvidia-smi`), the battery display on laptops (Linux and MacBook), Intel Macs
-and the Proxmox name resolution for CTs and VMs (the cgroup parser is covered by unit
-tests; the names come from `/etc/pve/{lxc,qemu-server}/*.conf` and need root), and
+**Not yet tested on real hardware:** Linux temperature sensors other than `k10temp`, GPU (AMD via sysfs,
+NVIDIA via `nvidia-smi`), the battery display on laptops (Linux and MacBook), Intel Macs and
 NFS mounts on a real server (the NFS rate parser is tested with sample data only).
 Please report deviations as an issue.
 

@@ -15,6 +15,11 @@ versions follow [Semantic Versioning](https://semver.org/).
 - The CI compares the idle load with the last release: instructions and system calls per
   update, wakeups per second (#20).
 
+### Fixed
+- Proxmox: a process of a Docker container inside an LXC container shows that container
+  too, `CT 101 (hostname) docker:…` instead of only `docker:…`, and is found with the
+  filter `CT 101`.
+
 ## [0.6.0] - 2026-12-28
 
 German interface, GPU load over time, text and JSON output, and colours that work in more
