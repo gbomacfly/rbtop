@@ -380,8 +380,8 @@ Checked on real systems:
   with a FUSE test filesystem that stops answering on purpose: "no response", no hang,
   quitting works.
 - **Docker image:** amd64 on Linux: processes, disks, network and container names of the
-  host, SIGTERM to a host process. The arm64 image is only built, not started; hosts with
-  AppArmor are not tested.
+  host, SIGTERM to a host process, also on Debian 12 with AppArmor (`docker-default`).
+  arm64: starts in Docker on the Mac mini M4.
 - **Packages:** `brew install gbomacfly/tap/rbtop` on the Mac mini M4; the `.deb` for
   amd64 (installed and removed on Debian) and arm64 (on aarch64 Linux).
 

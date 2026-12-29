@@ -385,8 +385,8 @@ Auf echten Systemen geprüft:
   Hängende Server sind mit einem FUSE-Test-Dateisystem getestet, das absichtlich nicht
   mehr antwortet: „no response“, kein Hänger, Beenden funktioniert.
 - **Docker-Image:** amd64 unter Linux: Prozesse, Disks, Netz und Container-Namen des
-  Hosts, SIGTERM an einen Host-Prozess. Das arm64-Image ist nur gebaut, nicht gestartet;
-  AppArmor-Hosts sind nicht getestet.
+  Hosts, SIGTERM an einen Host-Prozess, auch unter Debian 12 mit AppArmor
+  (`docker-default`). arm64: startet in Docker auf dem Mac mini M4.
 - **Pakete:** `brew install gbomacfly/tap/rbtop` auf dem Mac mini M4; das `.deb` für
   amd64 (unter Debian installiert und wieder entfernt) und arm64 (auf aarch64-Linux).
 
