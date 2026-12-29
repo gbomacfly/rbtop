@@ -284,9 +284,10 @@ impl Ui {
     }
 
     /// Shows only the process with this argument and selects it.
-    fn select(&mut self, arg: &str) {
+    fn select(&mut self, v: &mut Victim) {
+        assert!(v.alive(), "sleep {} ended by itself", v.arg);
         self.send("f");
-        self.send(arg);
+        self.send(&v.arg);
         self.send("\r");
         self.see(" 0/1 ");
         self.send("\x1b[B");
@@ -317,8 +318,9 @@ struct Victim {
 
 impl Victim {
     fn new(script: &str) -> Victim {
-        // seconds to sleep, unique so that the filter finds only this one
-        let arg = format!("4{:07}{:02}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed));
+        // Seconds to sleep, unique so that the filter finds only this one. As a
+        // fraction, because sleep on macOS ends at once with a very large number.
+        let arg = format!("4000.{:07}{:02}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed));
         let child = if script.is_empty() {
             Command::new("/bin/sleep").arg(&arg).process_group(0).spawn()
         } else {
@@ -552,9 +554,9 @@ fn resizing() {
 
 #[test]
 fn filter_and_details() {
-    let v = Victim::new("");
+    let mut v = Victim::new("");
     let mut ui = Ui::start(120, 40, "", &[], None);
-    ui.select(&v.arg);
+    ui.select(&mut v);
     ui.send("\r");
     ui.see(&format!("{} sleep", v.child.id()));
     ui.see("Status:");
@@ -570,7 +572,7 @@ fn ends_a_process() {
     for (key, name, sig) in [("t", "SIGTERM - 15", libc::SIGTERM), ("k", "SIGKILL - 9", libc::SIGKILL), ("i", "SIGINT - 2", libc::SIGINT)] {
         let mut v = Victim::new("");
         let mut ui = Ui::start(120, 40, "", &[], v.group());
-        ui.select(&v.arg);
+        ui.select(&mut v);
         ui.send(key);
         ui.see(name);
         ui.send("n"); // no: nothing happens
@@ -589,9 +591,9 @@ fn ends_a_process() {
 
 #[test]
 fn pauses_and_resumes() {
-    let v = Victim::new("");
+    let mut v = Victim::new("");
     let mut ui = Ui::start(120, 40, "", &[], v.group());
-    ui.select(&v.arg);
+    ui.select(&mut v);
     ui.send("p");
     ui.see("SIGSTOP");
     ui.send("\r");
@@ -612,7 +614,7 @@ fn pauses_and_resumes() {
 fn ends_a_process_tree() {
     let mut v = Victim::new("sleep 4000 & sleep 4000 & wait");
     let mut ui = Ui::start(120, 40, "", &[], v.group());
-    ui.select(&v.arg.clone());
+    ui.select(&mut v);
     // the children may still be missing in the first list
     std::thread::sleep(Duration::from_millis(1200));
     ui.send("k");
@@ -630,7 +632,7 @@ fn foreign_processes_are_safe() {
     let (mut v, other) = (Victim::new(""), Victim::new(""));
     for group in [None, other.group()] {
         let mut ui = Ui::start(120, 40, "", &[], group);
-        ui.select(&v.arg);
+        ui.select(&mut v);
         for key in ["t", "k"] {
             ui.send(key);
             ui.see("SIG");
