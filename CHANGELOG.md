@@ -12,6 +12,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 ### Changed
 - The CI tests the interface on Linux and macOS: keys, mouse, dialogs, signals, resizing
   and random input in a pseudo terminal (#19).
+- The CI compares the idle load with the last release: instructions and system calls per
+  update, wakeups per second (#20).
 
 ## [0.6.0] - 2026-12-28
 

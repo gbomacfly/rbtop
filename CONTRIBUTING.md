@@ -38,7 +38,8 @@ fails, `RBTOP_UI_SEED=<seed> cargo test --release random_input` repeats it.
 In addition:
 
 - **Speed is the point.** Changes to collecting or drawing must not raise the CPU load.
-  `rbtop -d` shows the timings, `bench/bench.py` measures the whole program.
+  `rbtop -d` shows the timings, `bench/bench.py` measures the whole program. The CI job
+  `load` compares each change with the last release (`bench/compare.py OLD NEW`, Linux).
 - **Keys stay as in bashtop.** New functions get keys that are still free.
 - **No new dependencies** without a good reason; so far `libc` is the only one.
 - **Platforms:** Linux and macOS. Say what you ran on real hardware and what only

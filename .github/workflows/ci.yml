@@ -61,6 +61,39 @@ jobs:
           components: clippy
       - run: cargo clippy --release --all-targets -- -D warnings
 
+  # idle load against the last release, see bench/compare.py; like clippy not a
+  # dependency of the release jobs. A higher load on purpose: say so in the
+  # changelog, the next release is the new reference.
+  load:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false   # no job needs git credentials
+          fetch-depth: 0   # with tags
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable branch
+        with:
+          toolchain: stable
+      - run: sudo apt-get update && sudo apt-get install -y valgrind strace sshfs socat
+      - name: build the last release and this version
+        run: |
+          tag=$(git describe --tags --abbrev=0 --match 'v*' HEAD^)
+          echo "last release: $tag"
+          git worktree add ../last "$tag"
+          (cd ../last && cargo build --release --locked)
+          cargo build --release --locked
+      # network mounts are read in threads of their own, which once doubled the load
+      - name: network mount
+        run: |
+          mkdir -p "$HOME/net"
+          # sshfs without ssh: talks to the sftp server directly
+          socat TCP-LISTEN:2222,bind=127.0.0.1,reuseaddr EXEC:/usr/lib/openssh/sftp-server &
+          sleep 1
+          sshfs -o directport=2222 127.0.0.1:/usr/share/doc "$HOME/net"
+          grep "$HOME/net" /proc/mounts
+          ./target/release/rbtop --json --procs 0 | jq -e '[.disks[] | select(.server != null)] | length == 1'
+      - run: python3 bench/compare.py ../last/target/release/rbtop target/release/rbtop
+
   build-linux:
     if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     needs: test

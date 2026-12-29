@@ -40,7 +40,9 @@ fehlschlägt, `RBTOP_UI_SEED=<Wert> cargo test --release random_input` wiederhol
 Außerdem gilt:
 
 - **Speed ist der Zweck.** Änderungen am Sammeln oder Zeichnen dürfen die CPU-Last nicht
-  erhöhen. `rbtop -d` zeigt die Zeiten, `bench/bench.py` misst das ganze Programm.
+  erhöhen. `rbtop -d` zeigt die Zeiten, `bench/bench.py` misst das ganze Programm. Der
+  CI-Job `load` vergleicht jede Änderung mit dem letzten Release (`bench/compare.py ALT NEU`,
+  Linux).
 - **Die Tasten bleiben wie in bashtop.** Neue Funktionen bekommen noch freie Tasten.
 - **Keine neuen Abhängigkeiten** ohne guten Grund; bisher ist `libc` die einzige.
 - **Plattformen:** Linux und macOS. Schreib dazu, was auf echter Hardware gelaufen ist und
