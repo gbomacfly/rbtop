@@ -225,6 +225,16 @@ jobs:
           subject-name: ghcr.io/gbomacfly/rbtop
           subject-digest: ${{ steps.push.outputs.digest }}
 
+  # Docker Hub: copies the image from ghcr.io, skipped without DOCKERHUB_TOKEN.
+  docker-hub:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: docker
+    uses: ./.github/workflows/docker-hub.yml
+    with:
+      version: ${{ github.ref_name }}
+    secrets:
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+
   # Homebrew tap: writes Formula/rbtop.rb in gbomacfly/homebrew-tap.
   # Needs the repository secret TAP_TOKEN (fine-grained token, "Contents:
   # read and write" on gbomacfly/homebrew-tap only); skipped without it.

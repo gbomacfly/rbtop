@@ -5,6 +5,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- The container image is on Docker Hub too: `docker run … gbomacfly/rbtop`. It is an exact
+  copy of the one on ghcr.io, with the same digest.
+
 ## [0.6.0] - 2026-12-28
 
 German interface, GPU load over time, text and JSON output, and colours that work in more

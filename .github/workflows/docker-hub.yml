@@ -1,0 +1,55 @@
+# Copies a released container image from ghcr.io to Docker Hub, unchanged, so
+# the digest and with it the signed build provenance stay the same.
+#
+# Called by the release CI for every tag; by hand for an older version:
+#   gh workflow run docker-hub.yml -f version=0.6.0
+#
+# Needs the repository secret DOCKERHUB_TOKEN (Docker Hub access token, "Read &
+# Write"); skipped without it. The Docker Hub account is gbomacfly unless the
+# repository variable DOCKERHUB_USERNAME says otherwise.
+name: docker-hub
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "released version without v, e.g. 0.6.0"
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
+    secrets:
+      DOCKERHUB_TOKEN:
+        required: false
+
+permissions: {}
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    env:
+      TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+      ACCOUNT: ${{ vars.DOCKERHUB_USERNAME || 'gbomacfly' }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - name: copy ghcr.io image to Docker Hub
+        run: |
+          if [ -z "$TOKEN" ]; then echo "DOCKERHUB_TOKEN not set, skipping"; exit 0; fi
+          v="${VERSION#v}"
+          printf '%s\n' "$v" | grep -Exq '[0-9]+\.[0-9]+\.[0-9]+' || { echo "bad version: $v"; exit 1; }
+          src=ghcr.io/gbomacfly/rbtop
+          dst="docker.io/$ACCOUNT/rbtop"
+          digest() { docker buildx imagetools inspect "$1" --format '{{.Manifest.Digest}}'; }
+          want=$(digest "$src:$v")
+          tags="--tag $dst:$v"
+          # an older version must not become "latest"
+          if [ "$(digest "$src:latest")" = "$want" ]; then tags="$tags --tag $dst:latest"; fi
+          printf '%s' "$TOKEN" | docker login --username "$ACCOUNT" --password-stdin
+          # shellcheck disable=SC2086
+          docker buildx imagetools create $tags "$src@$want"
+          got=$(digest "$dst:$v")
+          docker logout
+          [ "$got" = "$want" ] || { echo "digest differs: $got instead of $want"; exit 1; }
+          docker run --rm "$dst:$v" --version | grep -Fx "rbtop $v"

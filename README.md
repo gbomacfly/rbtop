@@ -4,6 +4,7 @@
 [![crates.io](https://img.shields.io/crates/v/rbtop.svg)](https://crates.io/crates/rbtop)
 [![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue.svg)](https://gbomacfly.github.io/rbtop/)
 [![Docker](https://img.shields.io/badge/ghcr.io-rbtop-blue.svg?logo=docker&logoColor=white)](https://github.com/gbomacfly/rbtop/pkgs/container/rbtop)
+[![Docker Hub](https://img.shields.io/badge/Docker%20Hub-gbomacfly%2Frbtop-blue.svg?logo=docker&logoColor=white)](https://hub.docker.com/r/gbomacfly/rbtop)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 **English** · [Deutsch](README.de.md)
@@ -69,6 +70,9 @@ docker run --rm -it --pid=host --network=host \
   -v rbtop-config:/root/.config/rbtop \
   ghcr.io/gbomacfly/rbtop
 ```
+
+The same image is on [Docker Hub](https://hub.docker.com/r/gbomacfly/rbtop) as
+`gbomacfly/rbtop`.
 
 Handy to look at a host without installing anything. `--pid=host` shows the processes of
 the host instead of only rbtop itself, `--network=host` its network devices. The mounts
