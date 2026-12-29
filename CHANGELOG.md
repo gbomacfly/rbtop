@@ -5,6 +5,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-29
+
+A fix for Docker inside Proxmox containers, and automatic tests of the interface.
+
 ### Added
 - The container image is on Docker Hub too: `docker run … gbomacfly/rbtop`. It is an exact
   copy of the one on ghcr.io, with the same digest.
@@ -276,6 +280,7 @@ Security and robustness fixes from a full code audit.
   config and theme format, plus the feasible feature requests from the bashtop
   issue tracker (#17, #26/#221, #48, #63, #73, #97, #119, #185, #199).
 
+[0.6.1]: https://github.com/gbomacfly/rbtop/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/gbomacfly/rbtop/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/gbomacfly/rbtop/compare/v0.4.2...v0.5.0
 [0.4.2]: https://github.com/gbomacfly/rbtop/compare/v0.4.1...v0.4.2

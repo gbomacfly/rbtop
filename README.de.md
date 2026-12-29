@@ -382,6 +382,8 @@ Auf echten Systemen geprüft:
   einem Proxmox-Host: Größe, Belegung und Lese-/Schreibraten passen zu `df` und `dd`.
   Auf dem Mac mini M4 dieselbe Freigabe per SMB (13T, dieselben Zahlen) und eine
   WebDAV-Freigabe; der versteckte Netzwerk-Mount von Time Machine bleibt ausgeblendet.
+  NFS 4.2 und 3 gegen den NFS-Server von Linux: Größe, Belegung und Raten passen zu `df`,
+  `dd` und den Zählern des Kernels.
   Hängende Server sind mit einem FUSE-Test-Dateisystem getestet, das absichtlich nicht
   mehr antwortet: „no response“, kein Hänger, Beenden funktioniert.
 - **Docker-Image:** amd64 unter Linux: Prozesse, Disks, Netz und Container-Namen des
@@ -391,9 +393,8 @@ Auf echten Systemen geprüft:
   amd64 (unter Debian installiert und wieder entfernt) und arm64 (auf aarch64-Linux).
 
 **Noch nicht auf echter Hardware getestet:** Linux-Temperatursensoren außer `k10temp`, GPU (AMD
-über sysfs, NVIDIA über `nvidia-smi`), die Akku-Anzeige auf Laptops (Linux und MacBook),
-Intel-Macs sowie NFS-Mounts an einem echten Server (der NFS-Raten-Parser ist nur
-mit Beispieldaten getestet). Abweichungen bitte als Issue melden.
+über sysfs, NVIDIA über `nvidia-smi`), die Akku-Anzeige auf Laptops (Linux und MacBook) und
+Intel-Macs. Abweichungen bitte als Issue melden.
 
 ## Mitmachen
 

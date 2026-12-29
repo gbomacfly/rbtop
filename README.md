@@ -376,7 +376,8 @@ Checked on real systems:
 - **Network mounts:** an SMB share (`cifs`, behind a systemd automount) on a Proxmox
   host: size, usage and read/write rates match `df` and `dd`. On the Mac mini M4 the
   same share via SMB (13T, same numbers) and a WebDAV share; Time Machine's hidden
-  network mount is left out. Hung servers were tested
+  network mount is left out. NFS 4.2 and 3 against the Linux NFS server: size, usage and
+  rates match `df`, `dd` and the counters of the kernel. Hung servers were tested
   with a FUSE test filesystem that stops answering on purpose: "no response", no hang,
   quitting works.
 - **Docker image:** amd64 on Linux: processes, disks, network and container names of the
@@ -386,8 +387,7 @@ Checked on real systems:
   amd64 (installed and removed on Debian) and arm64 (on aarch64 Linux).
 
 **Not yet tested on real hardware:** Linux temperature sensors other than `k10temp`, GPU (AMD via sysfs,
-NVIDIA via `nvidia-smi`), the battery display on laptops (Linux and MacBook), Intel Macs and
-NFS mounts on a real server (the NFS rate parser is tested with sample data only).
+NVIDIA via `nvidia-smi`), the battery display on laptops (Linux and MacBook) and Intel Macs.
 Please report deviations as an issue.
 
 ## Contributing
