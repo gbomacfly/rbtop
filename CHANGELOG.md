@@ -7,12 +7,20 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-31
+
+Processes keep their arguments, and updates with `apt upgrade`.
+
 ### Added
 - This changelog in German, `CHANGELOG.de.md`.
 - A [package source for apt](https://github.com/gbomacfly/apt), the same as for
   WatchYourLAN and groovelint: on Debian, Ubuntu and Proxmox VE, `apt upgrade` now updates rbtop too.
 - The page on Docker Hub has a description in English and German, written by the CI from
   `docs/docker-hub.md`.
+
+### Fixed
+- A process that rbtop first saw while it was starting could stay without its arguments,
+  `[sleep]` instead of `sleep 60`, and was not found by them with the filter.
 
 ## [0.6.1] - 2026-12-29
 
@@ -289,6 +297,7 @@ Security and robustness fixes from a full code audit.
   config and theme format, plus the feasible feature requests from the bashtop
   issue tracker (#17, #26/#221, #48, #63, #73, #97, #119, #185, #199).
 
+[0.6.2]: https://github.com/gbomacfly/rbtop/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/gbomacfly/rbtop/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/gbomacfly/rbtop/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/gbomacfly/rbtop/compare/v0.4.2...v0.5.0

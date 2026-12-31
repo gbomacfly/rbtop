@@ -7,12 +7,20 @@ Versionen folgen [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-31
+
+Prozesse behalten ihre Argumente, und Updates kommen per `apt upgrade`.
+
 ### Neu
 - Dieses Changelog auf Deutsch, `CHANGELOG.de.md`.
 - Eine [Paketquelle für apt](https://github.com/gbomacfly/apt), dieselbe wie für
   WatchYourLAN und groovelint: Unter Debian, Ubuntu und Proxmox VE aktualisiert `apt upgrade` jetzt auch rbtop.
 - Die Seite auf Docker Hub hat eine Beschreibung auf Englisch und Deutsch, geschrieben von
   der CI aus `docs/docker-hub.md`.
+
+### Behoben
+- Ein Prozess, den rbtop zum ersten Mal beim Starten sah, konnte ohne seine Argumente
+  bleiben, `[sleep]` statt `sleep 60`, und wurde über sie mit dem Filter nicht gefunden.
 
 ## [0.6.1] - 2026-12-29
 
@@ -303,6 +311,7 @@ Korrekturen für Sicherheit und Robustheit aus einer vollständigen Code-Prüfun
   gleichem Config- und Theme-Format, dazu die umsetzbaren Feature-Requests aus den Issues
   von bashtop (#17, #26/#221, #48, #63, #73, #97, #119, #185, #199).
 
+[0.6.2]: https://github.com/gbomacfly/rbtop/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/gbomacfly/rbtop/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/gbomacfly/rbtop/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/gbomacfly/rbtop/compare/v0.4.2...v0.5.0

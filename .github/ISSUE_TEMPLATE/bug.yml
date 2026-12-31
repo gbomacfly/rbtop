@@ -21,7 +21,7 @@ body:
     attributes:
       label: Version
       description: Output of `rbtop --version` / Ausgabe von `rbtop --version`
-      placeholder: rbtop 0.6.1
+      placeholder: rbtop 0.6.2
     validations:
       required: true
   - type: dropdown
