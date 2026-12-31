@@ -33,7 +33,7 @@ cat <<EOF
 # the release CI overwrites this file for every new version.
 class Rbtop < Formula
   desc "Bashtop rewritten in Rust: fast terminal resource monitor"
-  homepage "https://github.com/gbomacfly/rbtop"
+  homepage "https://gbomacfly.github.io/rbtop/"
   version "$version"
   license "Apache-2.0"
 

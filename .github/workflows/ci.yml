@@ -269,14 +269,14 @@ jobs:
       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 
   # Homebrew tap: writes Formula/rbtop.rb in gbomacfly/homebrew-tap.
-  # Needs the repository secret TAP_TOKEN (fine-grained token, "Contents:
-  # read and write" on gbomacfly/homebrew-tap only); skipped without it.
+  # Needs the repository secret TAP_KEY, the private half of a deploy key of the
+  # tap with write access; skipped without it.
   homebrew-tap:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: release
     runs-on: ubuntu-latest
     env:
-      TAP_TOKEN: ${{ secrets.TAP_TOKEN }}
+      TAP_KEY: ${{ secrets.TAP_KEY }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -284,12 +284,17 @@ jobs:
           persist-credentials: false   # no job needs git credentials
       - name: update formula
         run: |
-          if [ -z "$TAP_TOKEN" ]; then echo "TAP_TOKEN not set, skipping"; exit 0; fi
+          if [ -z "$TAP_KEY" ]; then echo "::warning::TAP_KEY not set, the Homebrew tap stays as it is"; exit 0; fi
           v="${GITHUB_REF_NAME#v}"
           mkdir sums
           gh release download "$GITHUB_REF_NAME" --pattern '*.tar.gz.sha256' --dir sums
           sh packaging/homebrew/formula.sh "$v" sums > rbtop.rb
-          git clone --depth 1 "https://x-access-token:${TAP_TOKEN}@github.com/gbomacfly/homebrew-tap.git" tap
+          work=$(mktemp -d)
+          (umask 077 && printf '%s\n' "$TAP_KEY" > "$work/key")
+          # the keys of GitHub, as it publishes them, instead of trusting whoever answers
+          gh api meta --jq '.ssh_keys[] | "github.com " + .' > "$work/hosts"
+          export GIT_SSH_COMMAND="ssh -i $work/key -o IdentitiesOnly=yes -o UserKnownHostsFile=$work/hosts"
+          git clone git@github.com:gbomacfly/homebrew-tap.git tap
           mkdir -p tap/Formula
           cp rbtop.rb tap/Formula/rbtop.rb
           cd tap
@@ -298,7 +303,12 @@ jobs:
           git add Formula/rbtop.rb
           git diff --cached --quiet && { echo "formula unchanged"; exit 0; }
           git commit -m "rbtop $v"
-          git push
+          # another project can write its formula at the same time
+          for _ in 1 2 3 4 5; do
+            if git push; then exit 0; fi
+            git pull --rebase
+          done
+          exit 1
 
   # The packages are in the release, the package source gbomacfly/apt gets them from there.
   # Without the secret APT_KEY, nothing happens.
