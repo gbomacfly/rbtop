@@ -410,7 +410,7 @@ steht in [ACCESSIBILITY.de.md](ACCESSIBILITY.de.md).
 
 ## Changelog
 
-Was sich in welcher Version geändert hat: [CHANGELOG.md](CHANGELOG.md) (englisch, steht auch als Release-Notes auf der [Release-Seite](https://github.com/gbomacfly/rbtop/releases)).
+Was sich in welcher Version geändert hat: [CHANGELOG.de.md](CHANGELOG.de.md) (auf Englisch auch als Release-Notes auf der [Release-Seite](https://github.com/gbomacfly/rbtop/releases)).
 
 ## Lizenz
 

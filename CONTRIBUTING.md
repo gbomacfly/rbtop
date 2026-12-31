@@ -49,7 +49,7 @@ In addition:
   language.
 - **Documentation:** keep `README.md` and `README.de.md` identical in content, add new
   options and keys to `rbtop.1` and `rbtop.de.1`, and describe the change under
-  "Unreleased" in `CHANGELOG.md` (English).
+  "Unreleased" in `CHANGELOG.md` and `CHANGELOG.de.md`.
 
 Contributions are licensed under [Apache-2.0](LICENSE), like the project.
 

@@ -1,11 +1,14 @@
 # Changelog
 
+**English** · [Deutsch](CHANGELOG.de.md)
+
 All notable changes to rbtop. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
 ### Added
+- This changelog in German, `CHANGELOG.de.md`.
 - A [package source for apt](https://github.com/gbomacfly/apt), the same as for
   WatchYourLAN and groovelint: on Debian, Ubuntu and Proxmox VE, `apt upgrade` now updates rbtop too.
 

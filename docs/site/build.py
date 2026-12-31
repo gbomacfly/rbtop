@@ -4,7 +4,8 @@
 usage: build.py OUTPUT_DIR   (needs markdown-it-py and mandoc)
 
 The repository files stay the only source: nothing is written twice. Fails on a
-relative link that points to a file or heading that does not exist.
+relative link that points to a file or heading that does not exist, and if the two
+changelogs differ in their versions or issue numbers.
 """
 import html
 import posixpath
@@ -30,13 +31,12 @@ PAGES = {
     "CODE_OF_CONDUCT.md": ("code-of-conduct/", "en", "Code of conduct"),
     "README.de.md": ("de/", "de", "Übersicht"),
     "rbtop.de.1": ("de/man/", "de", "Man-Page"),
+    "CHANGELOG.de.md": ("de/changelog/", "de", "Changelog"),
     "CONTRIBUTING.de.md": ("de/contributing/", "de", "Mitmachen"),
     "ACCESSIBILITY.de.md": ("de/accessibility/", "de", "Barrierefreiheit"),
     "SECURITY.de.md": ("de/security/", "de", "Sicherheit"),
     "CODE_OF_CONDUCT.de.md": ("de/code-of-conduct/", "de", "Verhaltenskodex"),
 }
-# only available in English, but listed in the German menu too
-ENGLISH_ONLY = {"CHANGELOG.md": "Changelog (englisch)"}
 LABELS = {
     "en": {"skip": "Skip to content", "toc": "On this page", "menu": "Pages", "foot": "Generated from the files in the"},
     "de": {"skip": "Zum Inhalt springen", "toc": "Auf dieser Seite", "menu": "Seiten", "foot": "Erzeugt aus den Dateien im"},
@@ -100,7 +100,19 @@ def render_man(src):
     return "rbtop(1)", [(i, t.strip().capitalize()) for i, t in toc], f'<h1>rbtop(1)</h1><div class="man">{out}</div>'
 
 
+def check_changelogs():
+    """Every version has to be in both changelogs, with the same issues."""
+    def versions(name):
+        parts = re.split(r"^## \[(.+?)\].*$", (ROOT / name).read_text(encoding="utf-8"), flags=re.M)
+        return {v: sorted(set(re.findall(r"#\d+", text))) for v, text in zip(parts[1::2], parts[2::2])}
+    en, de = versions("CHANGELOG.md"), versions("CHANGELOG.de.md")
+    bad = [v for v in {**en, **de} if en.get(v) != de.get(v)]
+    if bad:
+        sys.exit("CHANGELOG.md and CHANGELOG.de.md differ in: " + ", ".join(bad))
+
+
 def main():
+    check_changelogs()
     out = Path(sys.argv[1])
     shutil.rmtree(out, ignore_errors=True)
     used = set()
@@ -108,10 +120,8 @@ def main():
         title, toc, body = render_man(src) if src.endswith(".1") else render_markdown(src, page, used)
         lab = LABELS[lang]
         menu = [(s, p[2]) for s, p in PAGES.items() if p[1] == lang]
-        if lang == "de":
-            menu[2:2] = ENGLISH_ONLY.items()
         nav = "".join(
-            f'<a href="{rel(PAGES[s][0], page)}"{" aria-current=page" if s == src else ""}{" hreflang=en" if lang == "de" and s in ENGLISH_ONLY else ""}>{n}</a>'
+            f'<a href="{rel(PAGES[s][0], page)}"{" aria-current=page" if s == src else ""}>{n}</a>'
             for s, n in menu)
         twin = page.removeprefix("de/") if lang == "de" else "de/" + page
         other = next((s for s, p in PAGES.items() if p[0] == twin), "README.de.md")

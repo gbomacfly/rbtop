@@ -52,7 +52,7 @@ Außerdem gilt:
   gleich.
 - **Doku:** `README.md` und `README.de.md` inhaltlich gleich halten, neue Optionen und
   Tasten in `rbtop.1` und `rbtop.de.1` eintragen und die Änderung unter „Unreleased“ in
-  `CHANGELOG.md` beschreiben (auf Englisch).
+  `CHANGELOG.md` und `CHANGELOG.de.md` beschreiben.
 
 Beiträge stehen wie das Projekt unter [Apache-2.0](LICENSE).
 

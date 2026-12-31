@@ -63,7 +63,7 @@ class Rbtop < Formula
     bin.install "rbtop"
     # rbtop looks in <prefix>/share/rbtop/themes next to its bin/ directory
     pkgshare.install "themes"
-    doc.install "README.md", "README.de.md", "CHANGELOG.md"
+    doc.install "README.md", "README.de.md", "CHANGELOG.md", "CHANGELOG.de.md"
     man1.install "rbtop.1" if File.exist?("rbtop.1") # archives from 0.4.2 on
     (man/"de/man1").install "rbtop.de.1" => "rbtop.1" if File.exist?("rbtop.de.1") # from 0.6.0 on
   end

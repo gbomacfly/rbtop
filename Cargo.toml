@@ -11,7 +11,7 @@ readme = "README.md"
 keywords = ["bashtop", "top", "monitor", "tui", "system"]
 categories = ["command-line-utilities"]
 # what goes into the crates.io package: sources, themes, docs (no charts/bench data)
-include = ["src/**/*", "themes/*.theme", "rbtop.1", "rbtop.de.1", "packaging/linux/rbtop.desktop", "Cargo.toml", "Cargo.lock", "README.md", "README.de.md", "CHANGELOG.md", "LICENSE"]
+include = ["src/**/*", "themes/*.theme", "rbtop.1", "rbtop.de.1", "packaging/linux/rbtop.desktop", "Cargo.toml", "Cargo.lock", "README.md", "README.de.md", "CHANGELOG.md", "CHANGELOG.de.md", "LICENSE"]
 
 # cargo binstall: use the release tarballs (rbtop-v<version>-<target>.tar.gz)
 [package.metadata.binstall]
@@ -38,6 +38,7 @@ assets = [
     ["packaging/linux/rbtop.desktop", "usr/share/applications/rbtop.desktop", "644"],
     ["README.md", "usr/share/doc/rbtop/README.md", "644"],
     ["CHANGELOG.md", "usr/share/doc/rbtop/CHANGELOG.md", "644"],
+    ["CHANGELOG.de.md", "usr/share/doc/rbtop/CHANGELOG.de.md", "644"],
 ]
 
 [dependencies]
