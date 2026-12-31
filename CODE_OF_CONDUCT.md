@@ -1,6 +1,6 @@
 # Contributor Covenant Code of Conduct
 
-**English** · [Deutsch](docs/CODE_OF_CONDUCT.de.md)
+**English** · [Deutsch](CODE_OF_CONDUCT.de.md)
 
 ## Our Pledge
 

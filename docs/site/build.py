@@ -33,7 +33,7 @@ PAGES = {
     "CONTRIBUTING.de.md": ("de/contributing/", "de", "Mitmachen"),
     "ACCESSIBILITY.de.md": ("de/accessibility/", "de", "Barrierefreiheit"),
     "SECURITY.de.md": ("de/security/", "de", "Sicherheit"),
-    "docs/CODE_OF_CONDUCT.de.md": ("de/code-of-conduct/", "de", "Verhaltenskodex"),
+    "CODE_OF_CONDUCT.de.md": ("de/code-of-conduct/", "de", "Verhaltenskodex"),
 }
 # only available in English, but listed in the German menu too
 ENGLISH_ONLY = {"CHANGELOG.md": "Changelog (englisch)"}

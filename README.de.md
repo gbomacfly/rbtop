@@ -1,6 +1,7 @@
 # rbtop – bashtop in Rust
 
 [![CI](https://github.com/gbomacfly/rbtop/actions/workflows/ci.yml/badge.svg)](https://github.com/gbomacfly/rbtop/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/gbomacfly/rbtop)](https://github.com/gbomacfly/rbtop/releases)
 [![crates.io](https://img.shields.io/crates/v/rbtop.svg)](https://crates.io/crates/rbtop)
 [![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue.svg)](https://gbomacfly.github.io/rbtop/de/)
 [![Docker](https://img.shields.io/badge/ghcr.io-rbtop-blue.svg?logo=docker&logoColor=white)](https://github.com/gbomacfly/rbtop/pkgs/container/rbtop)
@@ -404,7 +405,7 @@ Intel-Macs. Abweichungen bitte als Issue melden.
 ## Mitmachen
 
 Fehler melden, Ideen, Pull Requests: [CONTRIBUTING.de.md](CONTRIBUTING.de.md). Es gilt der
-[Verhaltenskodex](docs/CODE_OF_CONDUCT.de.md). Was rbtop für Barrierefreiheit tut und was fehlt,
+[Verhaltenskodex](CODE_OF_CONDUCT.de.md). Was rbtop für Barrierefreiheit tut und was fehlt,
 steht in [ACCESSIBILITY.de.md](ACCESSIBILITY.de.md).
 
 ## Changelog

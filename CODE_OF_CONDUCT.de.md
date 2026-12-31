@@ -1,6 +1,6 @@
 # Vereinbarung über Verhaltenskodex für Mitwirkende
 
-[English](../CODE_OF_CONDUCT.md) · **Deutsch**
+[English](CODE_OF_CONDUCT.md) · **Deutsch**
 
 ## Unsere Verpflichtung
 

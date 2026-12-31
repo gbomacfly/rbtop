@@ -3,7 +3,7 @@
 [English](CONTRIBUTING.md) · **Deutsch**
 
 Fehlerberichte, Ideen und Pull Requests sind willkommen, auf Deutsch oder Englisch. Es
-gilt der [Verhaltenskodex](docs/CODE_OF_CONDUCT.de.md). Sicherheitslücken bitte vertraulich
+gilt der [Verhaltenskodex](CODE_OF_CONDUCT.de.md). Sicherheitslücken bitte vertraulich
 melden, siehe [SECURITY.de.md](SECURITY.de.md).
 
 rbtop ist komplett vibe-gecoded: Den Code hat eine KI geschrieben. Reviews von Menschen,
