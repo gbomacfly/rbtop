@@ -8,6 +8,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 ### Added
 - A [package source for apt](https://github.com/gbomacfly/apt), the same as for
   WatchYourLAN and groovelint: on Debian, Ubuntu and Proxmox VE, `apt upgrade` now updates rbtop too.
+- The page on Docker Hub has a description in English and German, written by the CI from
+  `docs/docker-hub.md`.
 
 ## [0.6.1] - 2026-12-29
 
