@@ -40,13 +40,18 @@ brew upgrade rbtop                # spätere Updates
 **Debian, Ubuntu, Proxmox VE** (`.deb` mit dem statischen Build, amd64 und arm64):
 
 ```sh
-v=$(curl -fsSLo /dev/null -w '%{url_effective}' https://github.com/gbomacfly/rbtop/releases/latest); v=${v##*/v}
-arch=$(dpkg --print-architecture)
-curl -fsSLO https://github.com/gbomacfly/rbtop/releases/download/v$v/rbtop_${v}-1_${arch}.deb
-sudo apt install ./rbtop_${v}-1_${arch}.deb
+sudo install -d -m 755 /etc/apt/keyrings
+sudo curl -fsSLo /etc/apt/keyrings/gbomacfly.asc https://gbomacfly.github.io/apt/gbomacfly.asc
+sudo curl -fsSLo /etc/apt/sources.list.d/gbomacfly.sources https://gbomacfly.github.io/apt/gbomacfly.sources
+sudo apt update && sudo apt install rbtop
 ```
 
-Die erste Zeile ermittelt die neueste Version. Das Paket installiert `/usr/bin/rbtop`, die
+Updates kommen danach mit `apt upgrade`. Die [Paketquelle](https://github.com/gbomacfly/apt) ist dieselbe wie für
+[WatchYourLAN](https://github.com/gbomacfly/WatchYourLAN) und
+[groovelint](https://github.com/gbomacfly/groovelint): Hast du sie schon, reicht die letzte Zeile.
+Ohne sie installierst du das `.deb` aus den [Releases](https://github.com/gbomacfly/rbtop/releases).
+
+Das Paket installiert `/usr/bin/rbtop`, die
 Themes nach `/usr/share/rbtop/themes`, die Man-Page (`man rbtop`) und einen Eintrag im
 Anwendungsmenü von Linux-Desktops, der rbtop in einem Terminal öffnet. Es hat keine
 Abhängigkeiten und läuft deshalb auch auf älteren Releases.

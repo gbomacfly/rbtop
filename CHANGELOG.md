@@ -5,6 +5,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- A [package source for apt](https://github.com/gbomacfly/apt), the same as for
+  WatchYourLAN and groovelint: on Debian, Ubuntu and Proxmox VE, `apt upgrade` now updates rbtop too.
+
 ## [0.6.1] - 2026-12-29
 
 A fix for Docker inside Proxmox containers, and automatic tests of the interface.

@@ -300,6 +300,17 @@ jobs:
           git commit -m "rbtop $v"
           git push
 
+  # The packages are in the release, the package source gbomacfly/apt gets them from there.
+  # Without the secret APT_KEY, nothing happens.
+  apt:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: release
+    permissions:
+      contents: read
+    uses: gbomacfly/apt/.github/workflows/announce.yml@main
+    secrets:
+      APT_KEY: ${{ secrets.APT_KEY }}
+
   # crates.io: cargo install rbtop / cargo binstall rbtop.
   # Trusted Publishing (OIDC): no stored token. crates.io trusts this workflow
   # (gbomacfly/rbtop, ci.yml) and hands out a short-lived token per run, which
