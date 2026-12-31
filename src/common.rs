@@ -41,14 +41,15 @@ pub fn shorten_model(m: &str) -> String {
     if lower.contains("common kvm processor") || lower.starts_with("kvm virtual") {
         return "KVM vCPU".into();
     }
-    let mut s = m.to_string();
-    for pat in ["(R)", "(r)", "(TM)", "(tm)", "CPU", "Processor", "Core", "Intel", "AMD", "Technology", "with Radeon Graphics", "Radeon Graphics", "-Core", "Six", "Eight", "Quad", "Twelve", "Sixteen", "Dual"] {
+    // "8-Core" and "Dual-Core" as whole words, before "Core" is cut out below
+    let mut s = m.split_whitespace().filter(|w| !w.ends_with("-Core")).collect::<Vec<_>>().join(" ");
+    for pat in ["(R)", "(r)", "(TM)", "(tm)", "CPU", "Processor", "Core", "Intel", "AMD", "Technology", "with Radeon Graphics", "Radeon Graphics", "Six", "Eight", "Quad", "Twelve", "Sixteen", "Dual"] {
         s = s.replace(pat, " ");
     }
     if let Some(i) = s.find('@') {
         s.truncate(i);
     }
-    let words: Vec<&str> = s.split_whitespace().filter(|w| !w.ends_with("-Core")).collect();
+    let words: Vec<&str> = s.split_whitespace().collect();
     let out = words.join(" ");
     if out.is_empty() { m.trim().to_string() } else { out }
 }
@@ -259,6 +260,9 @@ mod tests {
         assert_eq!(shorten_model("Common KVM processor"), "KVM vCPU");
         assert_eq!(shorten_model("AMD Ryzen 7 5700G with Radeon Graphics"), "Ryzen 7 5700G");
         assert_eq!(shorten_model("Intel(R) Core(TM) i5-2400 CPU @ 3.10GHz"), "i5-2400");
+        assert_eq!(shorten_model("AMD Ryzen 7 5800X 8-Core Processor"), "Ryzen 7 5800X");
+        assert_eq!(shorten_model("AMD EPYC 7302P 16-Core Processor"), "EPYC 7302P");
+        assert_eq!(shorten_model("Pentium(R) Dual-Core CPU E5200 @ 2.50GHz"), "Pentium E5200");
         assert_eq!(shorten_model("Apple M2 Pro"), "Apple M2 Pro");
     }
     #[test]

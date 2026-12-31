@@ -7,6 +7,10 @@ Versionen folgen [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben
+- Der Name vieler AMD-Prozessoren endete mit einem überflüssigen „8-“, zum Beispiel
+  „Ryzen 7 5800X 8-“ statt „Ryzen 7 5800X“.
+
 ## [0.6.2] - 2026-12-31
 
 Prozesse behalten ihre Argumente, und Updates kommen per `apt upgrade`.
