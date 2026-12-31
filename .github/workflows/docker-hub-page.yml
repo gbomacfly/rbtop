@@ -1,0 +1,51 @@
+# Writes the text of the page on Docker Hub: https://hub.docker.com/r/gbomacfly/rbtop
+# The overview is docs/docker-hub.md, the short description is SHORT below.
+#
+# Runs when one of the two changes on main; by hand:
+#   gh workflow run docker-hub-page.yml
+#
+# Needs the repository secret DOCKERHUB_TOKEN with the permission "Read, Write,
+# Delete": Docker Hub does not let a "Read & Write" token change the page.
+# Skipped without the secret.
+name: docker-hub-page
+on:
+  push:
+    branches: [main]
+    paths: [docs/docker-hub.md, .github/workflows/docker-hub-page.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  page:
+    runs-on: ubuntu-latest
+    env:
+      TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+      ACCOUNT: ${{ vars.DOCKERHUB_USERNAME || 'gbomacfly' }}
+      # at most 100 bytes
+      SHORT: "bashtop rewritten in Rust: fast terminal monitor for CPU, memory, disks, network, GPU, processes"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false   # no job needs git credentials
+      - name: update the page on Docker Hub
+        run: |
+          if [ -z "$TOKEN" ]; then echo "DOCKERHUB_TOKEN not set, skipping"; exit 0; fi
+          hub=https://hub.docker.com/v2
+          page="$hub/repositories/$ACCOUNT/rbtop/"
+          jq -n --rawfile full docs/docker-hub.md \
+            '{description: env.SHORT, full_description: $full}' > page.json
+          jwt=$(jq -n '{identifier: env.ACCOUNT, secret: env.TOKEN}' |
+            curl -sS --fail-with-body -H 'Content-Type: application/json' -d @- "$hub/auth/token" |
+            jq -er .access_token)
+          echo "::add-mask::$jwt"
+          printf 'Authorization: Bearer %s\n' "$jwt" |
+            curl -sS --fail-with-body -o answer.json -X PATCH -H @- \
+              -H 'Content-Type: application/json' -d @page.json "$page" ||
+            { cat answer.json; echo; echo "::error::Docker Hub refused the text. Does DOCKERHUB_TOKEN have the permission Read, Write, Delete?"; exit 1; }
+          # the public page has to show exactly this text
+          curl -sS --fail "$page" > now.json
+          jq -e --slurpfile want page.json \
+            '.description == $want[0].description and
+             (.full_description | rtrimstr("\n")) == ($want[0].full_description | rtrimstr("\n"))' now.json
