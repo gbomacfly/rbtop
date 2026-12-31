@@ -11,6 +11,8 @@ Versionen folgen [Semantic Versioning](https://semver.org/lang/de/).
 - Dieses Changelog auf Deutsch, `CHANGELOG.de.md`.
 - Eine [Paketquelle für apt](https://github.com/gbomacfly/apt), dieselbe wie für
   WatchYourLAN und groovelint: Unter Debian, Ubuntu und Proxmox VE aktualisiert `apt upgrade` jetzt auch rbtop.
+- Die Seite auf Docker Hub hat eine Beschreibung auf Englisch und Deutsch, geschrieben von
+  der CI aus `docs/docker-hub.md`.
 
 ## [0.6.1] - 2026-12-29
 
