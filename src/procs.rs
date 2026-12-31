@@ -179,6 +179,10 @@ impl Procs {
                     // exec happened
                     p.name = name.into_owned();
                     (p.cmd, p.args_at) = cmdline(s.pid);
+                } else if p.cmd.is_empty() && s.rss > 0 {
+                    // During exec, the new name is there before the command line.
+                    // Without memory it is a kernel thread or a zombie: nothing to read.
+                    (p.cmd, p.args_at) = cmdline(s.pid);
                 }
             }
             _ => {
@@ -431,6 +435,17 @@ mod signal_tests {
         let mut ps = Procs::new();
         ps.collect(1, 1 << 30, false, false);
         assert_eq!(ps.map.get(&me).map(|p| p.start), Some(a));
+    }
+    #[test]
+    fn missing_command_line_is_read_again() {
+        let me = std::process::id() as i32;
+        let mut ps = Procs::new();
+        ps.collect(1, 1 << 30, false, false);
+        let p = ps.map.get_mut(&me).unwrap();
+        let cmd = std::mem::take(&mut p.cmd); // as if read in the middle of exec
+        assert!(!cmd.is_empty());
+        ps.collect(1, 1 << 30, false, false);
+        assert_eq!(ps.map[&me].cmd, cmd);
     }
     #[test]
     fn descendants_survive_cycles() {
