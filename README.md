@@ -24,7 +24,7 @@ issues.
 > reviews are welcome as issues; security problems please privately, see
 > [SECURITY.md](SECURITY.md).
 
-![rbtop](docs/screenshot.png)
+![rbtop: CPU and GPU graphs, memory, disks with network drives, network, and processes with the details of ffmpeg in the container jellyfin](docs/screenshot.png)
 
 Dependencies: only the `libc` crate. No TUI framework, no psutil, no external programs
 per tick.
@@ -320,6 +320,8 @@ rbtop --json | jq -r '.processes[] | select(.memory_percent > 5) | "\(.pid) \(.n
 yet, an existing `~/.config/bashtop/bashtop.cfg` is used. Everything can also be changed
 in the options menu (`o`) and is saved when it is closed.
 
+![Options menu with all settings and an explanation of the selected one](docs/screenshot-options.png)
+
 Original options: `color_theme`, `update_ms`, `proc_sorting`, `proc_reversed`,
 `proc_tree`, `check_temp`, `draw_clock`, `background_update`, `custom_cpu_name`,
 `proc_gradient`, `proc_per_core`, `disks_filter` (additionally with an `exclude=`
@@ -337,6 +339,18 @@ The interface, `--help`, `--once` and the man page exist in English and German. 
 configuration file and `--json` are the same in every language. In scripts that read the
 output of `--once`, set the language: `LC_ALL=C rbtop --once`.
 
+### Themes
+
+`color_theme` takes the themes of bashtop, bpytop and btop; 13 are included. Here are `nord`,
+`gruvbox_dark`, `monokai` and `whiteout`:
+
+![rbtop in four themes](docs/screenshot-themes.png)
+
+Themes are looked up in `~/.config/rbtop/themes`, the theme folders of
+bashtop/bpytop/btop, `/usr/{local/,}share/{rbtop,bashtop,bpytop,btop}/themes`,
+`/opt/homebrew/share/{rbtop,bpytop,btop}/themes`, `themes/` next to the binary and
+`<prefix>/share/rbtop/themes` for `<prefix>/bin/rbtop` (Homebrew, `.deb`, `make install`).
+
 ### Colours
 
 `color_mode` decides which colours rbtop sends to the terminal:
@@ -351,11 +365,6 @@ output of `--once`, set the language: `LC_ALL=C rbtop --once`.
 A fixed value takes precedence over [`NO_COLOR`](https://no-color.org). Over ssh and with
 `sudo` rbtop cannot see which terminal it runs in and uses 24-bit colour. If the colours
 look wrong there, set `color_mode` to `256` in the options menu.
-
-Themes are looked up in `~/.config/rbtop/themes`, the theme folders of
-bashtop/bpytop/btop, `/usr/{local/,}share/{rbtop,bashtop,bpytop,btop}/themes`,
-`/opt/homebrew/share/{rbtop,bpytop,btop}/themes`, `themes/` next to the binary and
-`<prefix>/share/rbtop/themes` for `<prefix>/bin/rbtop` (Homebrew, `.deb`, `make install`).
 
 ## Tested / not tested
 

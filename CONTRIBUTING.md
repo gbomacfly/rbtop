@@ -63,3 +63,17 @@ pip install -r docs/site/requirements.txt
 python3 docs/site/build.py _site
 python3 -m http.server -d _site
 ```
+
+## Screenshots
+
+If a change alters how rbtop looks, take the pictures in `docs/` again (Linux, needs root,
+gcc and Chrome or Chromium):
+
+```sh
+cargo build --release
+pip install pyte pillow
+sudo python3 docs/screenshots/shoot.py
+```
+
+The script runs the real rbtop on an invented computer. Please don't use pictures of real
+machines: they show host names, processes and addresses.

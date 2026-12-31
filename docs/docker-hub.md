@@ -39,6 +39,8 @@ All code was written by an AI (Claude, Anthropic) and has not been reviewed line
 
 **bashtop in Rust:** CPU, Speicher, Laufwerke, Netzwerk, GPU und Prozesse im Terminal. Aussehen und Tasten wie im Original, bei einem Bruchteil der CPU-Last. Auf Deutsch und Englisch.
 
+![rbtop auf Deutsch](https://raw.githubusercontent.com/gbomacfly/rbtop/main/docs/screenshot.de.png)
+
 Der Startbefehl steht oben. `--pid=host` zeigt die Prozesse des Hosts, `--network=host` seine Netzwerkgeräte. Die Mounts liefern Laufwerke, Benutzernamen und Container-Namen und behalten die Einstellungen; jeder davon ist optional. `-e LANG` gibt die Sprache weiter.
 
 rbtop kann Prozessen Signale schicken, mit diesen Optionen auch denen des Hosts.
