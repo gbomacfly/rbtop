@@ -18,10 +18,10 @@ Aufbau, den Tasten, der Konfiguration und den Themes von
 .BR bashtop .
 Es ist in Rust geschrieben, liest alles direkt vom Kernel (\fI/proc\fR und
 \fI/sys\fR unter Linux, Systemaufrufe und IOKit unter macOS) und startet keine
-Hilfsprozesse. Deshalb braucht es nur einen Bruchteil der CPU-Zeit und des
+Hilfsprozesse außer einem dauerhaften \fBnvidia\-smi\fR für NVIDIA-GPUs. Deshalb braucht es nur einen Bruchteil der CPU-Zeit und des
 Speichers des Originals.
 .PP
-Zusätzlich zu bashtop zeigt es Temperaturen, Last und Speicher der GPU, den
+Zusätzlich zu bashtop zeigt es Last und Speicher der GPU, den
 Akkustand, zram, den Container eines Prozesses (Docker, Podman, LXC und VMs
 unter Proxmox) und Netzlaufwerke (NFS, SMB, sshfs, rclone, ...).
 Netzlaufwerke werden in Hintergrund-Threads gelesen: Ein Server, der nicht mehr
@@ -119,8 +119,8 @@ Prozessliste scrollen und auswählen, ein Klick auf einen Spaltentitel sortiert
 danach (noch einmal: umgekehrt), und alle Knöpfe in den Rahmen (etwa
 \fBfilter\fR, \fBBaum\fR oder \fBmenü\fR) sind anklickbar.
 .SH KONFIGURATION
-Die Einstellungen werden im Optionsmenü geändert und beim Beenden in die
-Konfigurationsdatei geschrieben. Die Datei hat das Format von bashtop
+Die Einstellungen werden im Optionsmenü geändert und beim Schließen des
+Menüs und beim Beenden in die Konfigurationsdatei geschrieben. Die Datei hat das Format von bashtop
 (\fIschlüssel\fR=\fB"\fIwert\fB"\fR); unbekannte Schlüssel werden ignoriert,
 eine vorhandene
 .I bashtop.cfg
@@ -212,7 +212,7 @@ rbtop braucht ein Terminal mit UTF-8.
 .SH ANMERKUNGEN
 Signale an Prozesse anderer Benutzer brauchen root-Rechte. Auch manche Werte
 gibt es nur als root: auf einigen Systemen die Temperaturen, die Ein- und
-Ausgabe fremder Prozesse und die Namen der Proxmox-Gäste.
+Ausgabe fremder Prozesse und die Namen von Docker-Containern und Proxmox-Gästen.
 .SH SIEHE AUCH
 .BR top (1),
 .BR htop (1),

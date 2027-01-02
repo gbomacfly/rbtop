@@ -99,7 +99,7 @@ Zu jedem Archiv und `.deb` gibt es eine `.sha256`-Datei, damit lässt sich der D
 prüfen, z. B.:
 
 ```sh
-shasum -a 256 -c rbtop-v0.3.4-x86_64-unknown-linux-musl.tar.gz.sha256
+shasum -a 256 -c rbtop-v*-x86_64-unknown-linux-musl.tar.gz.sha256
 ```
 
 Seit 0.5.0 haben die Releases zusätzlich einen signierten Herkunftsnachweis. Mit der
@@ -183,7 +183,7 @@ Warum es so schnell ist:
   oder bis zum nächsten Tastendruck; Eingaben werden sofort gezeichnet.
 - **nvidia-smi** läuft, wenn vorhanden, *einmal* dauerhaft im Streaming-Modus (`-lms`),
   statt jeden Tick neu gestartet zu werden.
-- Release-Profil: LTO, `codegen-units=1`, `panic=abort`, gestrippt (ca. 750–850 KB).
+- Release-Profil: LTO, `codegen-units=1`, `panic=abort`, gestrippt (ca. 700–1000 KB).
 
 Mit `rbtop -d` siehst du die Zeiten für Sammeln/Zeichnen live am unteren Rand der CPU-Box.
 
@@ -218,9 +218,9 @@ Mit `rbtop -d` siehst du die Zeiten für Sammeln/Zeichnen live am unteren Rand d
 | Z, z | Download/Upload-Summen zurücksetzen (#63) |
 | Ctrl-Z | rbtop in den Hintergrund (`fg` holt es zurück) |
 | Maus | Scrollen und Klicken in der Prozessliste (Klick auf ausgewählte Zeile = Details), alle `┤…├`-Buttons sind klickbar |
-| Maus auf Spaltenkopf | Nach dieser Spalte sortieren, erneuter Klick kehrt die Reihenfolge um (bei Cpu% bleibt lazy/responsive erhalten) |
+| Maus auf Spaltenkopf | Nach dieser Spalte sortieren, erneuter Klick kehrt die Reihenfolge um (bei Cpu% bleibt ruhig/direkt erhalten) |
 
-Im Signal-Dialog gibt es zusätzlich **[ +Tree ]**: schickt das Signal an den Prozess und
+Im Signal-Dialog gibt es zusätzlich **[ +Baum ]**: schickt das Signal an den Prozess und
 alle seine Nachfahren (Wunsch aus #185, z. B. Blender-Renderjobs pausieren).
 
 ## Feature-Requests aus den bashtop-Issues
@@ -228,18 +228,18 @@ alle seine Nachfahren (Wunsch aus #185, z. B. Blender-Renderjobs pausieren).
 | Issue | Wunsch | Status in rbtop |
 |---|---|---|
 | #17 | iotop-artige I/O-Werte | ✅ Lese-/Schreibraten pro Disk (`/proc/diskstats`, **ZFS-Datasets über kstat**), pro Prozess in der Detailansicht (`/proc/<pid>/io`) |
-| #26, #221 | GPU-Auslastung | ✅ AMD über sysfs (`gpu_busy_percent`, VRAM, Temperatur), NVIDIA über *ein* dauerlaufendes `nvidia-smi`; Verlauf der Last in der unteren Hälfte des CPU-Graphen (`gpu_graph="false"` für den gespiegelten Graphen von bashtop) |
+| #26, #221 | GPU-Auslastung | ✅ AMD über sysfs (`gpu_busy_percent`, VRAM, Temperatur), NVIDIA über *ein* dauerlaufendes `nvidia-smi` (Intel-GPUs unter Linux [noch nicht](https://github.com/gbomacfly/rbtop/issues/17)); Verlauf der Last in der unteren Hälfte des CPU-Graphen (`gpu_graph="false"` für den gespiegelten Graphen von bashtop) |
 | #48 | zenpower/k10temp-Temperaturen | ✅ hwmon: coretemp (pro Kern), k10temp (Tdie/Tctl), zenpower, cpu_thermal (ARM), acpitz/x86_pkg_temp als Fallback |
 | #63 | Netzwerk-Summen zurücksetzen | ✅ Taste `z` |
 | #73 | Graphen statt Balken für Speicher | ✅ Option `mem_graphs` |
-| #97 | Docker-Container-Infos | ✅ Container pro Prozess erkannt: Docker (inkl. Name), Podman, **Proxmox-LXC (`CT 101 (hostname)`) und -VMs (`VM 105 (name)`), Namen als root**, libvirt, k8s; in der Detailansicht und im Filter suchbar |
+| #97 | Docker-Container-Infos | ✅ Container pro Prozess erkannt: Docker (inkl. Name), Podman, **Proxmox-LXC (`CT 101 (hostname)`, auch bei Docker und Podman darin) und -VMs (`VM 105 (name)`)**, libvirt, k8s; die Namen brauchen root; in der Detailansicht und im Filter suchbar |
 | #119 | zram-Infos | ✅ zram-Geräte mit Original → komprimiert und Ratio in der Mem-Box |
-| #185 | SIGSTOP/SIGCONT, auch für Kindprozesse | ✅ Taste `p`, Option „+Tree“ |
+| #185 | SIGSTOP/SIGCONT, auch für Kindprozesse | ✅ Taste `p`, Option „+Baum“ |
 | #199 | Akkustand | ✅ in der CPU-Box-Titelleiste mit Lade-/Entladesymbol |
 | – | Maussteuerung (in bpytop nachgereicht) | ✅ |
-| – | Netzlaufwerke | ✅ NFS, SMB/CIFS, sshfs, rclone, Ceph, … unter den lokalen Disks mit Server-Namen; NFS (und SMB) mit Lese-/Schreibraten. Abfrage im Hintergrund: ein Server, der nicht mehr antwortet, erscheint als **no response**, rbtop hängt nie (Option `show_net_disks`) |
+| – | Netzlaufwerke | ✅ NFS, SMB/CIFS, sshfs, rclone, Ceph, … unter den lokalen Disks mit Server-Namen; NFS (und SMB) mit Lese-/Schreibraten. Abfrage im Hintergrund: ein Server, der nicht mehr antwortet, erscheint als **keine Antwort**, rbtop hängt nie (Option `show_net_disks`) |
 | #230 | Weitere Themes | ✅ lädt alle bashtop/bpytop/btop-`.theme`-Dateien unverändert; dabei sind die 9 Original-Themes und 4 weitere von Arkagedon aus einem nie gemergten bashtop-Pull-Request (#213: `dark_green`, `dark_orange`, `dark_red`, `dark_yellow`) |
-| #93 | Box mit eigenem Kommando (tail -f …) | ❌ nicht umgesetzt |
+| #93 | Box mit eigenem Kommando (tail -f …) | ❌ nicht umgesetzt, [Idee für später](https://github.com/gbomacfly/rbtop/issues/29) |
 | #231 | Ausgabe auf freie VT umleiten | ❌ nicht nötig: `openvt -s -- rbtop` |
 | #235 | Windows | ❌ (Linux und macOS, siehe unten) |
 
@@ -278,7 +278,8 @@ derselben Config. Die Daten kommen aus den nativen Schnittstellen statt aus `/pr
 
 Die CPU-Temperatur ist der Mittelwert aller CPU-Sensoren, Werte pro Kern gibt es auf
 dem Mac nicht. Bei Apple Silicon entfällt die VRAM-Angabe, weil GPU und CPU sich den
-Speicher teilen. Container gibt es unter macOS nicht.
+Speicher teilen. Eigene Container hat macOS nicht,
+Docker führt sie in einer Linux-VM aus. rbtop zeigt dort deshalb keine Container-Namen.
 
 Hinweise:
 
@@ -314,8 +315,9 @@ rbtop --json | jq -r '.processes[] | select(.memory_percent > 5) | "\(.pid) \(.n
   `cpu_percent_of_core` ist ein ausgelasteter Kern 100.
 - `--json` listet alle Prozesse mit ihren vollständigen Befehlszeilen, `--procs N`
   begrenzt das.
-- Die Konfiguration gilt auch hier: Sortierung, `disks_filter`, `show_net_disks`,
-  `check_temp`, `show_gpu`, `show_battery`, `net_device`.
+- Die Konfiguration gilt auch hier: Sortierung, `proc_per_core`, `disks_filter`,
+  `show_net_disks`, `check_temp`, `show_gpu`, `show_battery`, `show_swap`,
+  `show_containers`, `net_device`, `custom_cpu_name`, `language`.
 
 ## Konfiguration
 
@@ -400,12 +402,13 @@ Auf echten Systemen geprüft:
   NFS 4.2 und 3 gegen den NFS-Server von Linux: Größe, Belegung und Raten passen zu `df`,
   `dd` und den Zählern des Kernels.
   Hängende Server sind mit einem FUSE-Test-Dateisystem getestet, das absichtlich nicht
-  mehr antwortet: „no response“, kein Hänger, Beenden funktioniert.
+  mehr antwortet: „keine Antwort“, kein Hänger, Beenden funktioniert.
 - **Docker-Image:** amd64 unter Linux: Prozesse, Disks, Netz und Container-Namen des
   Hosts, SIGTERM an einen Host-Prozess, auch unter Debian 12 mit AppArmor
   (`docker-default`). arm64: startet in Docker auf dem Mac mini M4.
 - **Pakete:** `brew install gbomacfly/tap/rbtop` auf dem Mac mini M4; das `.deb` für
-  amd64 (unter Debian installiert und wieder entfernt) und arm64 (auf aarch64-Linux).
+  amd64 (unter Debian installiert und wieder entfernt) und arm64 (auf aarch64-Linux);
+  0.6.2 für amd64 aus der apt-Paketquelle.
 
 **Noch nicht auf echter Hardware getestet:** Linux-Temperatursensoren außer `k10temp`, GPU (AMD
 über sysfs, NVIDIA über `nvidia-smi`), die Akku-Anzeige auf Laptops (Linux und MacBook) und

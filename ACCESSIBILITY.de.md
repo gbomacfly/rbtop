@@ -21,7 +21,6 @@ ist eine Selbsteinschätzung anhand des Codes, ein Test mit assistiver Technik s
   begrenzt die Vergrößerung auf kleinen Bildschirmen.
 - **Weniger Bewegung:** Mit größerem `update_ms` ändert sich die Anzeige seltener,
   `draw_clock=""` entfernt die Uhr, die jede Sekunde umspringt.
-
 - **Reiner Text:** `rbtop --once` gibt alle Werte einmal als Text aus, eine Angabe pro
   Zeile, ohne Rahmen, Tabellen und Graphen, und beendet sich. Das ist der Weg für
   Screenreader.

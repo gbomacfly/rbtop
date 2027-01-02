@@ -29,8 +29,9 @@ außer du möchtest anonym bleiben.
 ## Geltungsbereich
 
 Dazu gehören: rbtop selbst (der Code in diesem Repository), die von der CI gebauten
-Release-Binaries und Pakete sowie die Homebrew-Formel in
-[gbomacfly/homebrew-tap](https://github.com/gbomacfly/homebrew-tap).
+Release-Binaries und Pakete, die Container-Images auf ghcr.io und Docker Hub, die
+Homebrew-Formel in [gbomacfly/homebrew-tap](https://github.com/gbomacfly/homebrew-tap)
+und die apt-Paketquelle [gbomacfly/apt](https://github.com/gbomacfly/apt).
 
 Nicht dazu gehören: die mitgelieferten Themes aus bashtop und Probleme, für die ein
 Angreifer bereits in das Config-Verzeichnis des Benutzers schreiben oder die rbtop-Binary
