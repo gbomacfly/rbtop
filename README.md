@@ -97,7 +97,7 @@ Docker only shows its Linux VM, use Homebrew there.
 Every archive and `.deb` comes with a `.sha256` file to check the download, e.g.:
 
 ```sh
-shasum -a 256 -c rbtop-v0.3.4-x86_64-unknown-linux-musl.tar.gz.sha256
+shasum -a 256 -c rbtop-v*-x86_64-unknown-linux-musl.tar.gz.sha256
 ```
 
 Since 0.5.0 the releases also carry signed build provenance. With the
@@ -181,7 +181,7 @@ Why it is fast:
   next key press; input is drawn immediately.
 - **nvidia-smi**, if present, runs *once* permanently in streaming mode (`-lms`) instead
   of being started every tick.
-- Release profile: LTO, `codegen-units=1`, `panic=abort`, stripped (about 750–850 KB).
+- Release profile: LTO, `codegen-units=1`, `panic=abort`, stripped (about 700–1000 KB).
 
 With `rbtop -d` you see the collect/draw timings live at the bottom of the CPU box.
 
@@ -226,18 +226,18 @@ all of its descendants (requested in #185, e.g. to pause Blender render jobs).
 | Issue | Request | Status in rbtop |
 |---|---|---|
 | #17 | iotop-like I/O values | ✅ read/write rates per disk (`/proc/diskstats`, **ZFS datasets via kstat**), per process in the detailed view (`/proc/<pid>/io`) |
-| #26, #221 | GPU usage | ✅ AMD via sysfs (`gpu_busy_percent`, VRAM, temperature), NVIDIA via *one* long-running `nvidia-smi`; load over time in the lower half of the cpu graph (`gpu_graph="false"` for the mirrored graph of bashtop) |
+| #26, #221 | GPU usage | ✅ AMD via sysfs (`gpu_busy_percent`, VRAM, temperature), NVIDIA via *one* long-running `nvidia-smi` (Intel GPUs on Linux are [not supported yet](https://github.com/gbomacfly/rbtop/issues/17)); load over time in the lower half of the cpu graph (`gpu_graph="false"` for the mirrored graph of bashtop) |
 | #48 | zenpower/k10temp temperatures | ✅ hwmon: coretemp (per core), k10temp (Tdie/Tctl), zenpower, cpu_thermal (ARM), acpitz/x86_pkg_temp as fallback |
 | #63 | Reset network totals | ✅ key `z` |
 | #73 | Graphs instead of meters for memory | ✅ option `mem_graphs` |
-| #97 | Docker container info | ✅ container detected per process: Docker (incl. name), Podman, **Proxmox LXC (`CT 101 (hostname)`) and VMs (`VM 105 (name)`), names as root**, libvirt, k8s; shown in the detailed view and searchable with the filter |
+| #97 | Docker container info | ✅ container detected per process: Docker (incl. name), Podman, **Proxmox LXC (`CT 101 (hostname)`, also for Docker and Podman inside it) and VMs (`VM 105 (name)`)**, libvirt, k8s; the names need root; shown in the detailed view and searchable with the filter |
 | #119 | zram info | ✅ zram devices with original → compressed size and ratio in the mem box |
 | #185 | SIGSTOP/SIGCONT, also for child processes | ✅ key `p`, "+Tree" option |
 | #199 | Battery level | ✅ in the CPU box title bar with charge/discharge symbol |
 | – | Mouse support (added later in bpytop) | ✅ |
 | – | Network mounts | ✅ NFS, SMB/CIFS, sshfs, rclone, Ceph, … below the local disks with the server name; NFS (and SMB) with read/write rates. Read in the background: a server that stops answering shows as **no response**, rbtop never hangs (option `show_net_disks`) |
 | #230 | More themes | ✅ loads all bashtop/bpytop/btop `.theme` files unchanged; bundled are the 9 original themes and 4 more by Arkagedon from a never merged bashtop pull request (#213: `dark_green`, `dark_orange`, `dark_red`, `dark_yellow`) |
-| #93 | Box with a custom command (tail -f …) | ❌ not implemented |
+| #93 | Box with a custom command (tail -f …) | ❌ not implemented, [idea for later](https://github.com/gbomacfly/rbtop/issues/29) |
 | #231 | Output to a spare VT | ❌ not needed: `openvt -s -- rbtop` |
 | #235 | Windows | ❌ (Linux and macOS, see below) |
 
@@ -277,7 +277,8 @@ from the native interfaces instead of `/proc`:
 
 The CPU temperature is the average of the CPU sensors; per-core values don't exist on
 the Mac. On Apple Silicon there is no VRAM figure, because GPU and CPU share memory.
-Containers don't exist on macOS.
+macOS has no containers
+of its own, Docker runs them in a Linux VM, so rbtop shows no container names there.
 
 Notes:
 
@@ -311,8 +312,9 @@ rbtop --json | jq -r '.processes[] | select(.memory_percent > 5) | "\(.pid) \(.n
   values are `null`. `cpu_percent` of a process is its share of the whole machine,
   `cpu_percent_of_core` counts one busy core as 100.
 - `--json` lists all processes with their full command lines, `--procs N` limits that.
-- The configuration applies here too: sorting, `disks_filter`, `show_net_disks`,
-  `check_temp`, `show_gpu`, `show_battery`, `net_device`.
+- The configuration applies here too: sorting, `proc_per_core`, `disks_filter`,
+  `show_net_disks`, `check_temp`, `show_gpu`, `show_battery`, `show_swap`,
+  `show_containers`, `net_device`, `custom_cpu_name`, `language`.
 
 ## Configuration
 
@@ -399,7 +401,8 @@ Checked on real systems:
   host, SIGTERM to a host process, also on Debian 12 with AppArmor (`docker-default`).
   arm64: starts in Docker on the Mac mini M4.
 - **Packages:** `brew install gbomacfly/tap/rbtop` on the Mac mini M4; the `.deb` for
-  amd64 (installed and removed on Debian) and arm64 (on aarch64 Linux).
+  amd64 (installed and removed on Debian) and arm64 (on aarch64 Linux); 0.6.2 for amd64
+  from the apt package source.
 
 **Not yet tested on real hardware:** Linux temperature sensors other than `k10temp`, GPU (AMD via sysfs,
 NVIDIA via `nvidia-smi`), the battery display on laptops (Linux and MacBook) and Intel Macs.

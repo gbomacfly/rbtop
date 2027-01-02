@@ -29,8 +29,9 @@ stay anonymous.
 ## Scope
 
 In scope: rbtop itself (the code in this repository), the release binaries and
-packages built by its CI, the Homebrew formula in
-[gbomacfly/homebrew-tap](https://github.com/gbomacfly/homebrew-tap).
+packages built by its CI, the container images on ghcr.io and Docker Hub, the Homebrew
+formula in [gbomacfly/homebrew-tap](https://github.com/gbomacfly/homebrew-tap) and the
+apt package source [gbomacfly/apt](https://github.com/gbomacfly/apt).
 
 Out of scope: the bundled themes from bashtop, and problems that require an
 attacker who can already write to the user's config directory or replace the

@@ -21,7 +21,6 @@ is a self-assessment from the code; there has been no test with assistive techno
   how far you can enlarge the text on a small screen.
 - **Less movement:** a longer `update_ms` makes the display change less often, and
   `draw_clock=""` removes the clock that changes every second.
-
 - **Plain text:** `rbtop --once` prints all values once as text, one fact per line, without
   boxes, tables or graphs, and exits. This is the way to use rbtop with a screen reader.
 - **Language:** the interface and the text output are in English or German, following the

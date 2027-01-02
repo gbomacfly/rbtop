@@ -18,10 +18,10 @@ layout, key bindings, configuration and themes of
 .BR bashtop .
 It is written in Rust, reads everything directly from the kernel
 (\fI/proc\fR and \fI/sys\fR on Linux, system calls and IOKit on macOS) and
-starts no helper processes, so it needs a small fraction of the CPU and memory
-of the original.
+starts no helper processes except one permanent \fBnvidia\-smi\fR for NVIDIA
+GPUs, so it needs a small fraction of the CPU and memory of the original.
 .PP
-Beyond bashtop it shows temperatures, GPU load and memory, battery status,
+Beyond bashtop it shows GPU load and memory, battery status,
 zram, the container a process runs in (Docker, Podman, Proxmox LXC and VMs)
 and network mounts (NFS, SMB, sshfs, rclone, ...). Network mounts are read in
 background threads: a server that stops answering is shown as
@@ -116,7 +116,7 @@ buttons in the box borders (such as \fBfilter\fR, \fBtree\fR or \fBmenu\fR) are
 clickable.
 .SH CONFIGURATION
 Settings are changed in the options menu and saved to the configuration file
-on exit. The file uses the bashtop format (\fIkey\fR=\fB"\fIvalue\fB"\fR);
+when it is closed and on exit. The file uses the bashtop format (\fIkey\fR=\fB"\fIvalue\fB"\fR);
 unknown keys are ignored, so an existing
 .I bashtop.cfg
 works as well.
@@ -206,7 +206,7 @@ rbtop needs a terminal with UTF-8.
 .SH NOTES
 Sending signals to processes of other users needs root. Some values need
 root as well: temperatures on some systems, the I/O of other users' processes
-and the names of Proxmox guests.
+and the names of Docker containers and Proxmox guests.
 .SH SEE ALSO
 .BR top (1),
 .BR htop (1),

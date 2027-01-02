@@ -30,7 +30,7 @@ body:
       label: Installed with / Installiert über
       options:
         - Homebrew
-        - .deb
+        - apt / .deb
         - cargo install / cargo binstall
         - Docker
         - Release archive / Release-Archiv
